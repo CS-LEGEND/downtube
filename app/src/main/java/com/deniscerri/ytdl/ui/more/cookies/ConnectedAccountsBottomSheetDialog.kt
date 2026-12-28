@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.deniscerri.ytdl.R
@@ -128,14 +129,10 @@ class ConnectedAccountsBottomSheetDialog(
             descView.isVisible = true
         }
 
-        val colorPrimaryContainer = MaterialColors.getColor(
-            rootView,
-            com.google.android.material.R.attr.colorPrimaryContainer
-        )
-        val colorOnPrimaryContainer = MaterialColors.getColor(
-            rootView,
-            com.google.android.material.R.attr.colorOnPrimaryContainer
-        )
+        val colorConnectedBg = ContextCompat.getColor(requireContext(), R.color.downtube_status_connected_bg)
+        val colorConnectedFg = ContextCompat.getColor(requireContext(), R.color.downtube_status_connected_fg)
+        val colorWarningBg = ContextCompat.getColor(requireContext(), R.color.downtube_warning_bg)
+        val colorWarningFg = ContextCompat.getColor(requireContext(), R.color.downtube_warning_fg)
         val colorSurfaceContainerHighest = MaterialColors.getColor(
             rootView,
             com.google.android.material.R.attr.colorSurfaceContainerHighest
@@ -144,20 +141,12 @@ class ConnectedAccountsBottomSheetDialog(
             rootView,
             com.google.android.material.R.attr.colorOnSurfaceVariant
         )
-        val colorErrorContainer = MaterialColors.getColor(
-            rootView,
-            com.google.android.material.R.attr.colorErrorContainer
-        )
-        val colorOnErrorContainer = MaterialColors.getColor(
-            rootView,
-            com.google.android.material.R.attr.colorOnErrorContainer
-        )
 
         when (status.state) {
             AccountConnectionManager.ConnectionState.CONNECTED -> {
                 statusPill.text = getString(R.string.account_status_connected)
-                statusPill.backgroundTintList = ColorStateList.valueOf(colorPrimaryContainer)
-                statusPill.setTextColor(colorOnPrimaryContainer)
+                statusPill.backgroundTintList = ColorStateList.valueOf(colorConnectedBg)
+                statusPill.setTextColor(colorConnectedFg)
                 if (status.connectedAtEpochMs > 0L) {
                     val formattedDate = DateFormat.getDateInstance(DateFormat.MEDIUM)
                         .format(Date(status.connectedAtEpochMs))
@@ -170,8 +159,8 @@ class ConnectedAccountsBottomSheetDialog(
             }
             AccountConnectionManager.ConnectionState.NEEDS_REFRESH -> {
                 statusPill.text = getString(R.string.account_status_needs_refresh)
-                statusPill.backgroundTintList = ColorStateList.valueOf(colorErrorContainer)
-                statusPill.setTextColor(colorOnErrorContainer)
+                statusPill.backgroundTintList = ColorStateList.valueOf(colorWarningBg)
+                statusPill.setTextColor(colorWarningFg)
                 signInBtn.isVisible = false
                 refreshBtn.isVisible = true
                 signOutBtn.isVisible = true

@@ -4,4 +4,12 @@
     <color name="black">#000000</color>
     <color name="update_status_ok_container">#1E4D2B</color>
     <color name="update_status_on_ok_container">#B4F1C3</color>
+    <!-- Day/Night Semantic Status & Badge Tokens (Dark overrides) -->
+    <color name="downtube_status_connected_bg">#133A25</color>
+    <color name="downtube_status_connected_fg">#86EFAC</color>
+    <color name="downtube_badge_last_used_bg">#FF5A6E</color>
+    <color name="downtube_badge_last_used_fg">#3B000B</color>
+    <color name="downtube_warning_bg">#4A3208</color>
+    <color name="downtube_warning_fg">#FCD34D</color>
+    <color name="downtube_divider">#2E3440</color>
 </resources>

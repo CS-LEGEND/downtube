@@ -5,18 +5,26 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Spanned
 import android.util.TypedValue
+import android.webkit.WebView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.text.HtmlCompat
 import androidx.core.text.parseAsHtml
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.preference.PreferenceManager
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import com.deniscerri.ytdl.MainActivity
 import com.deniscerri.ytdl.R
+import com.deniscerri.ytdl.util.simple.ThemeModeMapper
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.MaterialColors
 
 
 object ThemeUtil {
@@ -87,21 +95,85 @@ object ThemeUtil {
     }
 
     fun updateThemes() {
-        activities.forEach {
+        activities.toList().forEach {
             updateTheme(it)
             it.recreate()
         }
     }
 
+    /**
+     * Persists the selected [ThemeModeMapper.AppThemeMode] to `ytdlnis_theme` and refreshes
+     * all active activities immediately without requiring a confirmation dialog.
+     */
+    fun applyThemeMode(context: Context, mode: ThemeModeMapper.AppThemeMode) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val newValue = ThemeModeMapper.toPreferenceValue(mode)
+        if (prefs.getString(ThemeModeMapper.PREF_KEY_THEME, null) == newValue) {
+            return
+        }
+        prefs.edit().putString(ThemeModeMapper.PREF_KEY_THEME, newValue).apply()
+        updateThemes()
+    }
+
+    fun isNightModeActive(context: Context): Boolean {
+        val nightMask = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return nightMask == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    /**
+     * Synchronizes status bar and navigation bar icon contrast using [WindowInsetsControllerCompat].
+     * Immersive dark screens (e.g. MediaPlayerActivity) pass `forceDarkScreen = true` to keep
+     * system bar icons white even when the app is in Light Mode.
+     */
+    fun applySystemBars(activity: Activity, forceDarkScreen: Boolean = false) {
+        val window = activity.window ?: return
+        val useLightBars = ThemeModeMapper.shouldUseLightSystemBars(
+            isNightModeActive = isNightModeActive(activity),
+            forceDarkScreen = forceDarkScreen
+        )
+        if (forceDarkScreen) {
+            window.statusBarColor = Color.BLACK
+            window.navigationBarColor = Color.BLACK
+        } else {
+            window.statusBarColor = Color.TRANSPARENT
+        }
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = useLightBars
+        controller.isAppearanceLightNavigationBars = useLightBars
+    }
+
+    /**
+     * Synchronizes an embedded WebView with the active Light/Dark theme via AndroidX WebKit so
+     * Light Mode renders bright web pages cleanly and Dark Mode allows algorithmic darkening.
+     */
+    fun applyWebViewTheme(webView: WebView) {
+        val isNight = isNightModeActive(webView.context)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, isNight)
+        }
+        val bgColor = MaterialColors.getColor(
+            webView.context,
+            android.R.attr.colorBackground,
+            if (isNight) Color.parseColor("#0F1115") else Color.parseColor("#F6F7F9")
+        )
+        webView.setBackgroundColor(bgColor)
+    }
+
     fun updateTheme(activity: Activity) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
 
-        //update accent
-        when (sharedPreferences.getString("theme_accent","blue")) {
+        // Update brand/accent theme
+        val accent = sharedPreferences.getString(
+            ThemeModeMapper.PREF_KEY_ACCENT,
+            ThemeModeMapper.DEFAULT_ACCENT_VALUE
+        ) ?: ThemeModeMapper.DEFAULT_ACCENT_VALUE
+
+        when (accent) {
             "Default" -> {
                 DynamicColors.applyToActivityIfAvailable(activity)
                 activity.setTheme(R.style.BaseTheme)
             }
+            "downtube" -> activity.setTheme(R.style.Theme_DownTube)
             "blue" -> activity.setTheme(R.style.Theme_Blue)
             "red" -> activity.setTheme(R.style.Theme_Red)
             "green" -> activity.setTheme(R.style.Theme_Green)
@@ -109,12 +181,13 @@ object ThemeUtil {
             "yellow" -> activity.setTheme(R.style.Theme_Yellow)
             "orange" -> activity.setTheme(R.style.Theme_Orange)
             "monochrome" -> activity.setTheme(R.style.Theme_Monochrome)
+            else -> activity.setTheme(R.style.Theme_DownTube)
         }
 
-        //high contrast theme
-        if (sharedPreferences.getBoolean("high_contrast",false)) {
-            // Pure.<Accent> also re-tints the surface containers on pure black/white; generic Pure is for dynamic colors
-            val pureStyle = when (sharedPreferences.getString("theme_accent","blue")) {
+        // High contrast / AMOLED overlay
+        if (sharedPreferences.getBoolean("high_contrast", false)) {
+            val pureStyle = when (accent) {
+                "downtube" -> R.style.Pure_DownTube
                 "blue" -> R.style.Pure_Blue
                 "red" -> R.style.Pure_Red
                 "green" -> R.style.Pure_Green
@@ -127,45 +200,37 @@ object ThemeUtil {
             activity.theme.applyStyle(pureStyle, true)
         }
 
-        val theme = sharedPreferences.getString("ytdlnis_theme", "System")!!
-        when (theme) {
-            "Light" -> {
+        val defaultThemePref = ThemeModeMapper.toPreferenceValue(ThemeModeMapper.resolveDefaultThemeMode())
+        val theme = sharedPreferences.getString(ThemeModeMapper.PREF_KEY_THEME, defaultThemePref) ?: defaultThemePref
+        when (ThemeModeMapper.fromPreferenceValue(theme)) {
+            ThemeModeMapper.AppThemeMode.LIGHT -> {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
             }
-            "Dark" -> {
+            ThemeModeMapper.AppThemeMode.DARK -> {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
             }
-            // or "System"
-            else -> {
+            ThemeModeMapper.AppThemeMode.SYSTEM -> {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
             }
         }
 
-
-        val iconMode = sharedPreferences.getString("ytdlnis_icon", "Default")!!
-        updateAppIcon(activity,theme, iconMode)
+        val iconMode = sharedPreferences.getString("ytdlnis_icon", "Default") ?: "Default"
+        updateAppIcon(activity, theme, iconMode)
     }
 
     fun getThemeColor(context: Context, colorCode: Int): Int {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val accent = sharedPreferences.getString("theme_accent", "blue")
-        return if (accent == "blue"){
-            "d43c3b".toInt(16)
-        }else{
-            val value = TypedValue()
-            context.theme.resolveAttribute(colorCode, value, true)
-            value.data
-        }
-
+        val value = TypedValue()
+        context.theme.resolveAttribute(colorCode, value, true)
+        return value.data
     }
 
     /**
      * Get the styled app name
      */
     fun getStyledAppName(context: Context): Spanned {
-        val colorPrimary = getThemeColor(context, androidx.appcompat.R.attr.colorPrimaryDark)
+        val colorPrimary = getThemeColor(context, androidx.appcompat.R.attr.colorPrimary)
         val hexColor = "#%06X".format(0xFFFFFF and colorPrimary)
-        return "<span  style='color:$hexColor';>YTDL</span>nis"
+        return "<span style='color:$hexColor';>Down</span>Tube"
             .parseAsHtml(HtmlCompat.FROM_HTML_MODE_COMPACT)
     }
 

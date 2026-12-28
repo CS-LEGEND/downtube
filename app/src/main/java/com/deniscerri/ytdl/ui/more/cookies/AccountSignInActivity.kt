@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import com.deniscerri.ytdl.R
 import com.deniscerri.ytdl.database.viewmodel.CookieViewModel
 import com.deniscerri.ytdl.ui.BaseActivity
+import com.deniscerri.ytdl.util.ThemeUtil
 import com.deniscerri.ytdl.util.simple.AccountConnectionManager
 import com.deniscerri.ytdl.util.simple.AccountCookieAnalyzer
 import com.deniscerri.ytdl.util.simple.SupportedAccountProvider
@@ -100,6 +101,7 @@ class AccountSignInActivity : BaseActivity() {
             view.settings.userAgentString
         )
 
+        ThemeUtil.applyWebViewTheme(view)
         view.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

@@ -90,14 +90,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_simple_badge_pill"
-            android:backgroundTint="?attr/colorPrimary"
+            android:backgroundTint="@color/downtube_badge_last_used_bg"
             android:ellipsize="end"
             android:maxLines="1"
             android:paddingHorizontal="8dp"
             android:paddingVertical="2dp"
             android:text="@string/simple_last_used_badge"
             android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="?attr/colorOnPrimary"
+            android:textColor="@color/downtube_badge_last_used_fg"
             android:visibility="gone"
             tools:visibility="visible" />
 

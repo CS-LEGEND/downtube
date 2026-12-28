@@ -21,7 +21,13 @@ open class BaseActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeUtil.updateTheme(this)
         window.navigationBarColor = SurfaceColors.SURFACE_2.getColor(this)
+        ThemeUtil.applySystemBars(this)
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ThemeUtil.applySystemBars(this)
     }
 
     fun askPermissions(includeOptional: Boolean = true) {

@@ -915,4 +915,13 @@
     <string name="me_all_settings">All Settings</string>
     <string name="me_cookies_manager">Cookies Manager</string>
     <string name="me_logs_and_terminal">Logs &amp; Terminal</string>
+
+    <!-- Milestone 6: Light Theme & 1-Tap Appearance Switcher -->
+    <string name="downtube_brand_accent">DownTube</string>
+    <string name="me_appearance_title">Appearance</string>
+    <string name="me_appearance_summary">Switch instantly between Light, Dark, or System</string>
+    <string name="me_appearance_light">Light</string>
+    <string name="me_appearance_dark">Dark</string>
+    <string name="me_appearance_system">System</string>
+
 </resources>

@@ -30,6 +30,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.deniscerri.ytdl.R
 import com.deniscerri.ytdl.util.FileUtil
+import com.deniscerri.ytdl.util.ThemeUtil
 import com.google.android.material.chip.Chip
 import com.squareup.picasso.Picasso
 import java.io.File
@@ -85,6 +86,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_player)
+        ThemeUtil.applySystemBars(this, forceDarkScreen = true)
 
         filePath = intent.getStringExtra(EXTRA_FILE_PATH).orEmpty()
         mediaTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty()

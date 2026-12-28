@@ -22,9 +22,12 @@ import com.deniscerri.ytdl.ui.more.cookies.ConnectedAccountsBottomSheetDialog
 import com.deniscerri.ytdl.ui.more.settings.SettingsActivity
 import com.deniscerri.ytdl.ui.more.terminal.TerminalActivity
 import com.deniscerri.ytdl.util.FileUtil
+import com.deniscerri.ytdl.util.ThemeUtil
 import com.deniscerri.ytdl.util.simple.AccountConnectionManager
 import com.deniscerri.ytdl.util.simple.StickyQualityStore
+import com.deniscerri.ytdl.util.simple.ThemeModeMapper
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,9 +35,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Clean Material 3 consumer "Me" hub for Simple Mode: Connected Accounts status, Simple Mode
- * & Sticky Quality quick toggles, device storage summary, and 1-tap escape hatches to Classic
- * Home, All Settings, Cookies Manager, and Terminal/Logs.
+ * Clean Material 3 consumer "Me" hub for Simple Mode: Connected Accounts status, 1-Tap
+ * Appearance Switcher (Light / Dark / System), Simple Mode & Sticky Quality quick toggles,
+ * device storage summary, and 1-tap escape hatches to Classic Home, All Settings, Cookies
+ * Manager, and Terminal/Logs.
  */
 class ConsumerMeFragment : Fragment() {
 
@@ -43,6 +47,8 @@ class ConsumerMeFragment : Fragment() {
     private var accountsActionBtn: MaterialButton? = null
     private var storageFreeView: TextView? = null
     private var storageFolderView: TextView? = null
+    private var themeToggleGroup: MaterialButtonToggleGroup? = null
+    private var isSyncingThemeToggle: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +76,7 @@ class ConsumerMeFragment : Fragment() {
         accountsActionBtn = view.findViewById(R.id.me_accounts_action_btn)
         storageFreeView = view.findViewById(R.id.me_storage_free)
         storageFolderView = view.findViewById(R.id.me_storage_folder)
+        themeToggleGroup = view.findViewById(R.id.me_theme_toggle_group)
 
         val openAccounts = View.OnClickListener {
             val existing = childFragmentManager.findFragmentByTag("ConnectedAccountsBottomSheetDialog")
@@ -81,6 +88,18 @@ class ConsumerMeFragment : Fragment() {
         }
         view.findViewById<View>(R.id.me_connected_accounts_card).setOnClickListener(openAccounts)
         accountsActionBtn?.setOnClickListener(openAccounts)
+
+        syncThemeSwitcherSelection()
+        themeToggleGroup?.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isSyncingThemeToggle) return@addOnButtonCheckedListener
+            val targetMode = when (checkedId) {
+                R.id.me_theme_btn_light -> ThemeModeMapper.AppThemeMode.LIGHT
+                R.id.me_theme_btn_dark -> ThemeModeMapper.AppThemeMode.DARK
+                R.id.me_theme_btn_system -> ThemeModeMapper.AppThemeMode.SYSTEM
+                else -> return@addOnButtonCheckedListener
+            }
+            ThemeUtil.applyThemeMode(requireContext(), targetMode)
+        }
 
         val simpleSwitch = view.findViewById<MaterialSwitch>(R.id.me_switch_simple_mode)
         simpleSwitch.isChecked = DownloadSheetRouter.isSimpleModeEnabled(preferences)
@@ -115,6 +134,7 @@ class ConsumerMeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        syncThemeSwitcherSelection()
         refreshAccountsSummary()
         refreshStorageSummary()
     }
@@ -124,7 +144,27 @@ class ConsumerMeFragment : Fragment() {
         accountsActionBtn = null
         storageFreeView = null
         storageFolderView = null
+        themeToggleGroup = null
         super.onDestroyView()
+    }
+
+    private fun syncThemeSwitcherSelection() {
+        val group = themeToggleGroup ?: return
+        val currentRaw = preferences.getString(
+            ThemeModeMapper.PREF_KEY_THEME,
+            ThemeModeMapper.toPreferenceValue(ThemeModeMapper.resolveDefaultThemeMode())
+        )
+        val mode = ThemeModeMapper.fromPreferenceValue(currentRaw)
+        val targetId = when (mode) {
+            ThemeModeMapper.AppThemeMode.LIGHT -> R.id.me_theme_btn_light
+            ThemeModeMapper.AppThemeMode.DARK -> R.id.me_theme_btn_dark
+            ThemeModeMapper.AppThemeMode.SYSTEM -> R.id.me_theme_btn_system
+        }
+        if (group.checkedButtonId != targetId) {
+            isSyncingThemeToggle = true
+            group.check(targetId)
+            isSyncingThemeToggle = false
+        }
     }
 
     private fun refreshAccountsSummary() {

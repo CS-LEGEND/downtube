@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.deniscerri.ytdl.databinding.AppIconItemBinding
 import com.deniscerri.ytdl.ui.more.settings.SettingHost
 import com.deniscerri.ytdl.util.ThemeUtil
+import com.deniscerri.ytdl.util.simple.ThemeModeMapper
 
 class IconsSheetAdapter(val host: SettingHost) : RecyclerView.Adapter<IconsSheetAdapter.IconsSheetViewHolder>() {
 
@@ -30,7 +31,8 @@ class IconsSheetAdapter(val host: SettingHost) : RecyclerView.Adapter<IconsSheet
             root.setOnClickListener {
                 val preferences = androidx.preference.PreferenceManager.getDefaultSharedPreferences(host.getHostContext())
                 preferences.edit().putString("ytdlnis_icon", appIcon.activityAlias).apply()
-                val theme = preferences.getString("ytdlnis_theme", "System")!!
+                val defaultTheme = ThemeModeMapper.toPreferenceValue(ThemeModeMapper.resolveDefaultThemeMode())
+                val theme = preferences.getString(ThemeModeMapper.PREF_KEY_THEME, defaultTheme) ?: defaultTheme
                 val activity = host.getHostContext()
                 ThemeUtil.updateAppIcon(activity, theme, appIcon.activityAlias)
                 activity.startActivity(

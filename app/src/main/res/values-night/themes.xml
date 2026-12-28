@@ -2,7 +2,7 @@
 
     <style name="BaseTheme" parent="Theme.Material3Expressive.Dark.NoActionBar">
         <item name="viewInflaterClass">com.deniscerri.ytdl.util.IncognitoViewInflater</item>
-        <item name="android:windowLightStatusBar">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:color">@android:color/transparent</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Material3Expressive.MaterialAlertDialog</item>
@@ -359,6 +359,53 @@
         <item name="colorSurfaceContainerLowest">@color/pure_orange_dark_surfaceContainerLowest</item>
         <item name="colorSurfaceBright">@color/pure_orange_dark_surfaceBright</item>
         <item name="colorSurfaceDim">@color/pure_orange_dark_surfaceDim</item>
+    </style>
+
+
+    <style name="Theme.DownTube" parent="BaseTheme">
+        <item name="colorPrimary">@color/downtube_md_theme_dark_primary</item>
+        <item name="colorOnPrimary">@color/downtube_md_theme_dark_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/downtube_md_theme_dark_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/downtube_md_theme_dark_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/downtube_md_theme_dark_secondary</item>
+        <item name="colorOnSecondary">@color/downtube_md_theme_dark_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/downtube_md_theme_dark_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/downtube_md_theme_dark_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/downtube_md_theme_dark_tertiary</item>
+        <item name="colorOnTertiary">@color/downtube_md_theme_dark_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/downtube_md_theme_dark_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/downtube_md_theme_dark_onTertiaryContainer</item>
+        <item name="colorError">@color/downtube_md_theme_dark_error</item>
+        <item name="colorErrorContainer">@color/downtube_md_theme_dark_errorContainer</item>
+        <item name="colorOnError">@color/downtube_md_theme_dark_onError</item>
+        <item name="colorOnErrorContainer">@color/downtube_md_theme_dark_onErrorContainer</item>
+        <item name="android:colorBackground">@color/downtube_md_theme_dark_background</item>
+        <item name="colorOnBackground">@color/downtube_md_theme_dark_onBackground</item>
+        <item name="colorSurface">@color/downtube_md_theme_dark_surface</item>
+        <item name="colorOnSurface">@color/downtube_md_theme_dark_onSurface</item>
+        <item name="colorSurfaceVariant">@color/downtube_md_theme_dark_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/downtube_md_theme_dark_onSurfaceVariant</item>
+        <item name="colorOutline">@color/downtube_md_theme_dark_outline</item>
+        <item name="colorOutlineVariant">@color/downtube_md_theme_dark_outlineVariant</item>
+        <item name="colorOnSurfaceInverse">@color/downtube_md_theme_dark_inverseOnSurface</item>
+        <item name="colorSurfaceInverse">@color/downtube_md_theme_dark_inverseSurface</item>
+        <item name="colorPrimaryInverse">@color/downtube_md_theme_dark_inversePrimary</item>
+        <item name="colorSurfaceContainerLow">@color/downtube_md_theme_dark_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/downtube_md_theme_dark_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/downtube_md_theme_dark_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerLowest">@color/downtube_md_theme_dark_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerHighest">@color/downtube_md_theme_dark_surfaceContainerHighest</item>
+        <item name="colorSurfaceBright">@color/downtube_md_theme_dark_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/downtube_md_theme_dark_surfaceDim</item>
+    </style>
+
+    <style name="Pure.DownTube" parent="Pure">
+        <item name="colorSurfaceContainerLow">@color/pure_downtube_dark_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/pure_downtube_dark_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/pure_downtube_dark_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerLowest">@color/pure_downtube_dark_surfaceContainerLowest</item>
+        <item name="colorSurfaceBright">@color/pure_downtube_dark_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/pure_downtube_dark_surfaceDim</item>
     </style>
 
 </resources>
