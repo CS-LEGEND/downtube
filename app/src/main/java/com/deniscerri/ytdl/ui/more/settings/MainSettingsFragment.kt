@@ -45,6 +45,8 @@ import com.deniscerri.ytdl.util.FileUtil
 import com.deniscerri.ytdl.util.ThemeUtil
 import com.deniscerri.ytdl.util.UiUtil
 import com.deniscerri.ytdl.util.UpdateUtil
+import com.deniscerri.ytdl.ui.more.cookies.ConnectedAccountsBottomSheetDialog
+import com.deniscerri.ytdl.util.simple.AccountConnectionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
@@ -94,6 +96,17 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         val navController = findNavController()
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         editor = preferences.edit()
+
+        findPreference<Preference>("connected_accounts")?.setOnPreferenceClickListener {
+            val existing = childFragmentManager.findFragmentByTag("ConnectedAccountsBottomSheetDialog")
+            if (existing == null) {
+                ConnectedAccountsBottomSheetDialog(
+                    onStatusChanged = { updateConnectedAccountsSummary() }
+                ).show(childFragmentManager, "ConnectedAccountsBottomSheetDialog")
+            }
+            true
+        }
+        updateConnectedAccountsSummary()
 
         val appearance = findPreference<Preference>("appearance")
         val separator = if (LocaleUtil.currentLocale().layoutDirection == LayoutDirection.RTL) "،" else ","
@@ -380,5 +393,28 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
 
         val dialog = builder.create()
         dialog.show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateConnectedAccountsSummary()
+    }
+
+    private fun updateConnectedAccountsSummary() {
+        val pref = findPreference<Preference>("connected_accounts") ?: return
+        lifecycleScope.launch {
+            val statuses = withContext(Dispatchers.IO) {
+                AccountConnectionManager(requireContext()).getAllStatuses()
+            }
+            if (!isAdded) return@launch
+            val connectedNames = statuses
+                .filter { it.state == AccountConnectionManager.ConnectionState.CONNECTED }
+                .map { it.provider.displayName }
+            pref.summary = if (connectedNames.isEmpty()) {
+                getString(R.string.connected_accounts_summary_disconnected)
+            } else {
+                getString(R.string.connected_accounts_summary_connected, connectedNames.joinToString(", "))
+            }
+        }
     }
 }

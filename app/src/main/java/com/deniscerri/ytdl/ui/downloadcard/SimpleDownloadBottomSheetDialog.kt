@@ -1,7 +1,9 @@
 package com.deniscerri.ytdl.ui.downloadcard
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.Dialog
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
@@ -32,7 +34,10 @@ import com.deniscerri.ytdl.database.viewmodel.FormatViewModel
 import com.deniscerri.ytdl.database.viewmodel.ResultViewModel
 import com.deniscerri.ytdl.receiver.ShareActivity
 import com.deniscerri.ytdl.util.FileUtil
+import com.deniscerri.ytdl.ui.more.cookies.AccountSignInActivity
+import com.deniscerri.ytdl.util.simple.AccountConnectionManager
 import com.deniscerri.ytdl.util.simple.FriendlyErrorMessage
+import com.deniscerri.ytdl.util.simple.SupportedAccountProvider
 import com.deniscerri.ytdl.util.simple.SimpleDownloadUiHelper
 import com.deniscerri.ytdl.util.simple.SimpleQualityCatalog
 import com.deniscerri.ytdl.util.simple.SimpleQualityMapper
@@ -79,6 +84,14 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
     private var selectedOption: SimpleQualityOption? = null
     private val optionCardBindings = mutableMapOf<String, OptionCardBinding>()
 
+    private val accountSignInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { activityResult ->
+        if (activityResult.resultCode == Activity.RESULT_OK && isAdded) {
+            retryFetch()
+        }
+    }
+
     // Views
     private lateinit var rootView: View
     private lateinit var thumbnailView: ImageView
@@ -89,6 +102,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
     private lateinit var errorContainer: View
     private lateinit var errorTitleView: TextView
     private lateinit var errorSubtitleView: TextView
+    private lateinit var errorAuthSlot: LinearLayout
     private lateinit var errorRetryBtn: MaterialButton
     private lateinit var errorAdvancedBtn: MaterialButton
     private lateinit var gridsContainer: View
@@ -168,6 +182,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         errorContainer = view.findViewById(R.id.simple_error_container)
         errorTitleView = view.findViewById(R.id.simple_error_title)
         errorSubtitleView = view.findViewById(R.id.simple_error_subtitle)
+        errorAuthSlot = view.findViewById(R.id.simple_error_auth_slot)
         errorRetryBtn = view.findViewById(R.id.simple_error_retry_btn)
         errorAdvancedBtn = view.findViewById(R.id.simple_error_advanced_btn)
         gridsContainer = view.findViewById(R.id.simple_grids_container)
@@ -503,6 +518,8 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
     private fun showLoadingState() {
         gridsContainer.isVisible = false
         errorContainer.isVisible = false
+        errorAuthSlot.removeAllViews()
+        errorAuthSlot.isVisible = false
         loadingContainer.isVisible = true
         shimmerLayout.startShimmer()
         downloadBtn.isEnabled = false
@@ -518,6 +535,39 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         errorSubtitleView.text = error.subtitle
         downloadBtn.isEnabled = false
         downloadBtn.text = getString(R.string.simple_download_cta)
+
+        errorAuthSlot.removeAllViews()
+        if (error.isAuthRequired) {
+            val provider = SupportedAccountProvider.fromUrl(result.url)
+            val signInButton = MaterialButton(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                text = getString(R.string.simple_error_sign_in_cta, provider.displayName)
+                setOnClickListener {
+                    accountSignInLauncher.launch(
+                        AccountSignInActivity.createIntent(requireContext(), provider)
+                    )
+                }
+            }
+            errorAuthSlot.addView(signInButton)
+            errorAuthSlot.isVisible = true
+
+            lifecycleScope.launch {
+                val alreadyConnected = withContext(Dispatchers.IO) {
+                    AccountConnectionManager(requireContext()).isConnected(provider)
+                }
+                if (isAdded && alreadyConnected) {
+                    signInButton.text = getString(
+                        R.string.simple_error_refresh_signin_cta,
+                        provider.displayName
+                    )
+                }
+            }
+        } else {
+            errorAuthSlot.isVisible = false
+        }
     }
 
     private fun startDownload() {

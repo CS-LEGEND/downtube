@@ -17,6 +17,12 @@
             app:key="remember_last_quality"
             android:summary="@string/remember_last_quality_summary"
             app:title="@string/remember_last_quality_title" />
+
+        <Preference
+            app:icon="@drawable/baseline_person_24"
+            app:key="connected_accounts"
+            android:summary="@string/connected_accounts_summary_disconnected"
+            app:title="@string/connected_accounts_title" />
     </PreferenceCategory>
 
     <Preference

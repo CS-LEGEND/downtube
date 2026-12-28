@@ -844,4 +844,30 @@
     <string name="simple_downloading_toast_video">Downloading %1$s video…</string>
     <string name="simple_downloading_toast_audio">Downloading %1$s audio…</string>
     <string name="simple_loading_media_title">Loading media details…</string>
+
+    <!-- Milestone 4: One-Tap YouTube / Connected Accounts Sign-In -->
+    <string name="account_signin_title">Sign in to %1$s</string>
+    <string name="account_signin_check_done">Done</string>
+    <string name="account_signin_privacy_notice">Your credentials stay on your device. DownTube only reads your local browser session cookies to fetch downloads.</string>
+    <string name="account_signin_not_complete_hint">Sign-in not detected yet. Finish signing in, then tap Done.</string>
+    <string name="account_signin_connected_toast">%1$s account connected</string>
+    <string name="account_signin_save_error">Could not save session. Please try again.</string>
+    <string name="connected_accounts_title">Connected Accounts</string>
+    <string name="connected_accounts_subtitle">Sign in to unlock age-restricted, private, and member-only videos without manual cookie setup.</string>
+    <string name="connected_accounts_summary_disconnected">Not connected — tap to sign in to YouTube</string>
+    <string name="connected_accounts_summary_connected">Connected: %1$s</string>
+    <string name="connected_accounts_other_platforms">Other Platforms</string>
+    <string name="connected_accounts_youtube_desc">Sign in to fix YouTube bot checks and download age-restricted or member videos.</string>
+    <string name="account_status_connected">Connected</string>
+    <string name="account_status_not_connected">Not Connected</string>
+    <string name="account_status_needs_refresh">Needs Refresh</string>
+    <string name="account_connected_since">Connected %1$s</string>
+    <string name="account_action_sign_in">Sign In</string>
+    <string name="account_action_refresh">Refresh</string>
+    <string name="account_action_sign_out">Sign Out</string>
+    <string name="account_signout_confirm_title">Sign out of %1$s?</string>
+    <string name="account_signout_confirm_message">This removes your saved %1$s session cookies from DownTube on this device.</string>
+    <string name="account_signed_out_toast">Signed out of %1$s</string>
+    <string name="simple_error_sign_in_cta">Sign in to %1$s</string>
+    <string name="simple_error_refresh_signin_cta">Refresh %1$s Sign-In</string>
 </resources>
