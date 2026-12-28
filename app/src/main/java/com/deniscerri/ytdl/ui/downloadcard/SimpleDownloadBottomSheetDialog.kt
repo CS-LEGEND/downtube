@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -97,6 +98,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
     private lateinit var rootView: View
     private lateinit var copiedLinkHeaderView: TextView
     private lateinit var thumbnailView: ImageView
+    private lateinit var durationPillView: TextView
     private lateinit var mediaTitleView: TextView
     private lateinit var mediaSubtitleView: TextView
     private lateinit var loadingContainer: View
@@ -180,6 +182,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         copiedLinkHeaderView = view.findViewById(R.id.simple_copied_link_header)
         copiedLinkHeaderView.isVisible = fromClipboard
         thumbnailView = view.findViewById(R.id.simple_thumbnail)
+        durationPillView = view.findViewById(R.id.simple_duration_pill)
         mediaTitleView = view.findViewById(R.id.simple_media_title)
         mediaSubtitleView = view.findViewById(R.id.simple_media_subtitle)
         loadingContainer = view.findViewById(R.id.simple_loading_container)
@@ -214,12 +217,13 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
             ?: getString(R.string.simple_loading_media_title)
         mediaTitleView.text = displayTitle
 
-        val subtitleParts = buildList {
-            if (item.author.isNotBlank()) add(item.author)
-            if (item.duration.isNotBlank() && item.duration != "-1") add(item.duration)
-        }
-        mediaSubtitleView.text = subtitleParts.joinToString(" • ")
-        mediaSubtitleView.isVisible = subtitleParts.isNotEmpty()
+        val cleanDuration = item.duration.trim().takeIf { it.isNotBlank() && it != "-1" && it != "0" }
+        durationPillView.text = cleanDuration.orEmpty()
+        durationPillView.isVisible = cleanDuration != null
+
+        val cleanAuthor = item.author.trim()
+        mediaSubtitleView.text = cleanAuthor
+        mediaSubtitleView.isVisible = cleanAuthor.isNotBlank()
 
         val thumbUrl = item.thumb.trim()
         if (thumbUrl.isNotBlank()) {
@@ -468,12 +472,37 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         val selectedStroke = dpToPx(2)
         val unselectedStroke = dpToPx(1)
 
+        val animEnabled = runCatching {
+            Settings.Global.getFloat(requireContext().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+        }.getOrDefault(true)
+
         optionCardBindings.forEach { (id, binding) ->
             val isSelected = id == option.id
+            val wasSelected = binding.checkIcon.isVisible
             binding.card.strokeWidth = if (isSelected) selectedStroke else unselectedStroke
             binding.card.strokeColor = if (isSelected) colorPrimary else colorOutlineVariant
             binding.card.setCardBackgroundColor(if (isSelected) colorPrimaryContainer else colorSurfaceContainerLow)
-            binding.checkIcon.isVisible = isSelected
+            binding.checkIcon.animate().cancel()
+            if (isSelected) {
+                binding.checkIcon.isVisible = true
+                if (!wasSelected && animEnabled) {
+                    binding.checkIcon.scaleX = 0.6f
+                    binding.checkIcon.scaleY = 0.6f
+                    binding.checkIcon.alpha = 0f
+                    binding.checkIcon.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .alpha(1f)
+                        .setDuration(160L)
+                        .start()
+                } else {
+                    binding.checkIcon.scaleX = 1f
+                    binding.checkIcon.scaleY = 1f
+                    binding.checkIcon.alpha = 1f
+                }
+            } else {
+                binding.checkIcon.isVisible = false
+            }
         }
 
         val sizeLabel = SimpleDownloadUiHelper.formatFileSize(option.estimatedBytes)

@@ -1,54 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="4dp"
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true"
     app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="@dimen/downtube_card_radius"
     app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:paddingStart="10dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="2dp"
+        android:paddingBottom="10dp">
 
-        <!-- Thumbnail + Type Badge -->
-        <FrameLayout
+        <!-- Media Thumbnail (96x54 16:9 for Video, 60x60 square for Music) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/my_file_thumb_card"
             android:layout_width="96dp"
-            android:layout_height="64dp">
+            android:layout_height="54dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/my_file_thumb"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="?attr/colorSurfaceContainerHighest"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
+                android:layout_height="match_parent">
 
-            <TextView
-                android:id="@+id/my_file_type_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|start"
-                android:layout_margin="4dp"
-                android:background="#B3000000"
-                android:paddingHorizontal="5dp"
-                android:paddingVertical="1dp"
-                android:textColor="@android:color/white"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-        </FrameLayout>
+                <ImageView
+                    android:id="@+id/my_file_thumb"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_video" />
 
-        <!-- Metadata -->
+                <!-- Centered Play Overlay (Video Only) -->
+                <FrameLayout
+                    android:id="@+id/my_file_play_overlay"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_play_overlay_circle">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_lyrics_play"
+                        app:tint="@color/downtube_thumb_overlay_fg" />
+                </FrameLayout>
+
+                <!-- Bottom-End Duration Pill (Video Only) -->
+                <TextView
+                    android:id="@+id/my_file_duration_pill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/bg_thumb_overlay_pill"
+                    android:paddingHorizontal="5dp"
+                    android:paddingVertical="1dp"
+                    android:textColor="@color/downtube_thumb_overlay_fg"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="04:15"
+                    tools:visibility="visible" />
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Title + Author + Meta -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -58,8 +96,11 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                tools:text="Downloaded Video Title" />
 
             <TextView
                 android:id="@+id/my_file_author"
@@ -68,8 +109,10 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Channel Name" />
 
             <TextView
                 android:id="@+id/my_file_meta"
@@ -78,17 +121,33 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="42.5 MB • Today" />
         </LinearLayout>
 
-        <!-- Overflow Menu -->
+        <!-- Direct 1-Tap Share Button (48dp touch target) -->
+        <ImageButton
+            android:id="@+id/my_file_share_btn"
+            android:layout_width="@dimen/downtube_touch_target_min"
+            android:layout_height="@dimen/downtube_touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/my_files_share_desc"
+            android:padding="13dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/baseline_share_24"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <!-- Overflow Button (48dp touch target) -->
         <ImageButton
             android:id="@+id/my_file_more_btn"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="@dimen/downtube_touch_target_min"
+            android:layout_height="@dimen/downtube_touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/more"
+            android:contentDescription="@string/my_files_more_desc"
+            android:padding="13dp"
+            android:scaleType="centerInside"
             android:src="@drawable/baseline_more_vert_24"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>

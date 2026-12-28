@@ -924,4 +924,48 @@
     <string name="me_appearance_dark">Dark</string>
     <string name="me_appearance_system">System</string>
 
+
+    <!-- Milestone 7: SnapTube-Grade Consumer UI Polish -->
+    <string name="discover_quick_sites_title">Popular sites</string>
+    <string name="discover_site_x">X</string>
+    <string name="discover_site_soundcloud">SoundCloud</string>
+    <string name="discover_site_vimeo">Vimeo</string>
+    <string name="discover_tip_text">Browse any video or paste a link above, then tap Download.</string>
+    <string name="discover_tip_dismiss">Dismiss tip</string>
+    <string name="discover_home_desc">Back to Quick Sites</string>
+    <string name="discover_paste_desc">Paste link</string>
+    <string name="discover_download_fab_label">Download</string>
+
+    <string name="download_stage_preparing">Preparing…</string>
+    <string name="download_stage_downloading">Downloading</string>
+    <string name="download_stage_saving">Saving file…</string>
+    <string name="download_stage_paused">Paused</string>
+    <string name="downloads_empty_title">No active downloads</string>
+    <string name="downloads_empty_subtitle">Find videos or music in Discover, or paste a link to start downloading.</string>
+    <string name="downloads_empty_cta">Explore in Discover</string>
+    <string name="download_action_pause">Pause download</string>
+    <string name="download_action_resume">Resume download</string>
+    <string name="download_action_cancel">Cancel download</string>
+
+    <string name="my_files_summary_format">%1$d files • %2$s</string>
+    <string name="my_files_summary_single">1 file • %1$s</string>
+    <string name="my_files_sort_newest">Newest</string>
+    <string name="my_files_sort_name">Name</string>
+    <string name="my_files_sort_size">Size</string>
+    <string name="my_files_sort_desc">Sort files</string>
+    <string name="my_files_share_desc">Share file</string>
+    <string name="my_files_more_desc">More options</string>
+
+    <string name="me_account_hero_title">YouTube Account</string>
+    <string name="me_account_pill_connected">Connected</string>
+    <string name="me_account_pill_disconnected">Not Connected</string>
+    <string name="me_account_benefit_disconnected">Sign in to unlock private, age-restricted, and high-res videos.</string>
+    <string name="me_account_benefit_connected">Signed in with %1$s • Ready for high-res &amp; member videos</string>
+    <string name="me_preferences_title">Quick Preferences</string>
+    <string name="me_storage_title">Device Storage</string>
+    <string name="me_storage_line_format">%1$s free • %2$s</string>
+    <string name="me_storage_saved_files">%1$d saved files in My Files</string>
+    <string name="me_more_pro_title">More &amp; Pro Tools</string>
+    <string name="me_about_title">About DownTube</string>
+    <string name="me_about_summary">Version %1$s • Fast, clean media downloader</string>
 </resources>

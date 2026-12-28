@@ -1,44 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Compact Header: Title + Summary Pill + Sort Chip + Search + Filter Chips -->
     <LinearLayout
         android:id="@+id/my_files_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLow"
+        android:elevation="2dp"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="14dp"
+        android:paddingBottom="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/nav_my_files"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textColor="?attr/colorOnSurface" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <!-- Search bar -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nav_my_files"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/my_files_summary_pill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_simple_badge_pill"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="12 files • 420 MB"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/my_files_sort_chip"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/my_files_sort_desc"
+                android:minHeight="@dimen/downtube_touch_target_min"
+                android:text="@string/my_files_sort_newest"
+                app:chipCornerRadius="20dp"
+                app:chipIcon="@drawable/baseline_sort_24"
+                app:chipIconSize="18dp"
+                app:chipIconTint="?attr/colorPrimary"
+                app:chipMinTouchTargetSize="@dimen/downtube_touch_target_min" />
+        </LinearLayout>
+
+        <!-- Rounded Search Bar -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="@dimen/downtube_omnibox_height"
             android:layout_marginTop="10dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-            app:cardCornerRadius="22dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="?attr/colorOutlineVariant"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
+                android:paddingStart="14dp"
+                android:paddingEnd="2dp">
 
                 <ImageView
                     android:layout_width="18dp"
@@ -60,57 +109,72 @@
                     android:inputType="text"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textAlignment="viewStart"
                     android:textColor="?attr/colorOnSurface"
-                    android:textColorHint="?attr/colorOnSurfaceVariant" />
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
 
                 <ImageButton
                     android:id="@+id/my_files_search_clear"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="@dimen/downtube_touch_target_min"
+                    android:layout_height="@dimen/downtube_touch_target_min"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/clear"
+                    android:padding="13dp"
+                    android:scaleType="centerInside"
                     android:src="@drawable/baseline_close_24"
                     android:visibility="gone"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Filter Chips -->
+        <!-- All / Videos / Music Filter Chips -->
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/my_files_chip_group"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chip_filter_all"
+                android:id="@+id/my_files_chip_all"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="@string/my_files_filter_all" />
+                android:text="@string/my_files_filter_all"
+                app:chipMinTouchTargetSize="@dimen/downtube_touch_target_min" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chip_filter_videos"
+                android:id="@+id/my_files_chip_videos"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/my_files_filter_videos" />
+                android:text="@string/my_files_filter_videos"
+                app:chipIcon="@drawable/ic_video"
+                app:chipIconSize="16dp"
+                app:chipMinTouchTargetSize="@dimen/downtube_touch_target_min" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chip_filter_music"
+                android:id="@+id/my_files_chip_music"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/my_files_filter_music" />
+                android:text="@string/my_files_filter_music"
+                app:chipIcon="@drawable/ic_music"
+                app:chipIconSize="16dp"
+                app:chipMinTouchTargetSize="@dimen/downtube_touch_target_min" />
         </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
-    <!-- Content Area -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/downtube_divider" />
+
+    <!-- Content Region -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -122,9 +186,10 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingHorizontal="12dp"
-            android:paddingBottom="16dp" />
+            android:paddingTop="10dp"
+            android:paddingBottom="24dp" />
 
-        <!-- Empty State -->
+        <!-- Friendly Empty State -->
         <LinearLayout
             android:id="@+id/my_files_empty_state"
             android:layout_width="match_parent"
@@ -132,23 +197,34 @@
             android:gravity="center"
             android:orientation="vertical"
             android:padding="32dp"
-            android:visibility="gone">
+            android:visibility="gone"
+            tools:visibility="gone">
 
-            <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:contentDescription="@null"
-                android:src="@drawable/baseline_folder_24"
-                app:tint="?attr/colorPrimary" />
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/bg_circle_tint"
+                android:backgroundTint="?attr/colorPrimaryContainer">
+
+                <ImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/baseline_folder_24"
+                    app:tint="?attr/colorPrimary" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/my_files_empty_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
                 android:text="@string/my_files_empty_title"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/my_files_empty_subtitle"
@@ -163,9 +239,13 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/my_files_explore_btn"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/downtube_touch_target_min"
                 android:layout_marginTop="18dp"
-                android:text="@string/my_files_explore_cta" />
+                android:paddingHorizontal="24dp"
+                android:text="@string/my_files_explore_cta"
+                app:cornerRadius="24dp"
+                app:icon="@drawable/ic_nav_discover_filled"
+                app:iconGravity="textStart" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

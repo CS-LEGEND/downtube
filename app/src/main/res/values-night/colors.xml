@@ -12,4 +12,14 @@
     <color name="downtube_warning_bg">#4A3208</color>
     <color name="downtube_warning_fg">#FCD34D</color>
     <color name="downtube_divider">#2E3440</color>
+    <color name="downtube_status_disconnected_bg">#2A303C</color>
+    <color name="downtube_status_disconnected_fg">#D1D5DB</color>
+    <color name="downtube_stage_preparing_bg">#4A3208</color>
+    <color name="downtube_stage_preparing_fg">#FCD34D</color>
+    <color name="downtube_stage_downloading_bg">#690016</color>
+    <color name="downtube_stage_downloading_fg">#FFD9DD</color>
+    <color name="downtube_stage_saving_bg">#133A25</color>
+    <color name="downtube_stage_saving_fg">#86EFAC</color>
+    <color name="brand_tiktok_bg">#272D38</color>
+    <color name="brand_x_bg">#272D38</color>
 </resources>

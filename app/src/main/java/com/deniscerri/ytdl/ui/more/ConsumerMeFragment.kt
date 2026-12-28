@@ -2,6 +2,7 @@ package com.deniscerri.ytdl.ui.more
 
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
@@ -9,14 +10,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
+import com.deniscerri.ytdl.BuildConfig
 import com.deniscerri.ytdl.MainActivity
 import com.deniscerri.ytdl.R
+import com.deniscerri.ytdl.database.DBManager
 import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.ui.more.cookies.ConnectedAccountsBottomSheetDialog
 import com.deniscerri.ytdl.ui.more.settings.SettingsActivity
@@ -29,24 +35,29 @@ import com.deniscerri.ytdl.util.simple.ThemeModeMapper
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Clean Material 3 consumer "Me" hub for Simple Mode: Connected Accounts status, 1-Tap
- * Appearance Switcher (Light / Dark / System), Simple Mode & Sticky Quality quick toggles,
- * device storage summary, and 1-tap escape hatches to Classic Home, All Settings, Cookies
- * Manager, and Terminal/Logs.
+ * Clean Material 3 consumer "Me" hub with 4 grouped cards:
+ * 1. Account Hero Card (YouTube Account + live Connected/Not Connected pill + benefit)
+ * 2. Quick Preferences Card (1-Tap Appearance Switcher + Simple Mode + Remember Last Quality)
+ * 3. Device Storage Card (free vs. total progress bar + folder + saved files count)
+ * 4. More & Pro Tools Card (Classic Home, All Settings, Cookies Manager, Terminal, About)
  */
 class ConsumerMeFragment : Fragment() {
 
     private lateinit var preferences: SharedPreferences
+    private var accountsStatusPill: TextView? = null
     private var accountsStatusView: TextView? = null
     private var accountsActionBtn: MaterialButton? = null
     private var storageFreeView: TextView? = null
-    private var storageFolderView: TextView? = null
+    private var storageProgress: LinearProgressIndicator? = null
+    private var storageSavedFilesView: TextView? = null
     private var themeToggleGroup: MaterialButtonToggleGroup? = null
     private var isSyncingThemeToggle: Boolean = false
 
@@ -68,15 +79,20 @@ class ConsumerMeFragment : Fragment() {
         val baseTop = root.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            root.setPadding(root.paddingLeft, baseTop + top, root.paddingRight, root.paddingBottom)
+            root.setPaddingRelative(root.paddingStart, baseTop + top, root.paddingEnd, root.paddingBottom)
             insets
         }
 
+        accountsStatusPill = view.findViewById(R.id.me_accounts_status_pill)
         accountsStatusView = view.findViewById(R.id.me_accounts_status)
         accountsActionBtn = view.findViewById(R.id.me_accounts_action_btn)
         storageFreeView = view.findViewById(R.id.me_storage_free)
-        storageFolderView = view.findViewById(R.id.me_storage_folder)
+        storageProgress = view.findViewById(R.id.me_storage_progress)
+        storageSavedFilesView = view.findViewById(R.id.me_storage_saved_files)
         themeToggleGroup = view.findViewById(R.id.me_theme_toggle_group)
+
+        view.findViewById<TextView>(R.id.me_about_summary).text =
+            getString(R.string.me_about_summary, BuildConfig.VERSION_NAME)
 
         val openAccounts = View.OnClickListener {
             val existing = childFragmentManager.findFragmentByTag("ConnectedAccountsBottomSheetDialog")
@@ -130,6 +146,8 @@ class ConsumerMeFragment : Fragment() {
         view.findViewById<View>(R.id.me_row_terminal).setOnClickListener {
             startActivity(Intent(requireContext(), TerminalActivity::class.java))
         }
+
+        observeSavedFilesCount()
     }
 
     override fun onResume() {
@@ -140,12 +158,25 @@ class ConsumerMeFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        accountsStatusPill = null
         accountsStatusView = null
         accountsActionBtn = null
         storageFreeView = null
-        storageFolderView = null
+        storageProgress = null
+        storageSavedFilesView = null
         themeToggleGroup = null
         super.onDestroyView()
+    }
+
+    private fun observeSavedFilesCount() {
+        val dao = DBManager.getInstance(requireContext()).historyDao
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                dao.getAllHistory().collectLatest { list ->
+                    storageSavedFilesView?.text = getString(R.string.me_storage_saved_files, list.size)
+                }
+            }
+        }
     }
 
     private fun syncThemeSwitcherSelection() {
@@ -168,6 +199,7 @@ class ConsumerMeFragment : Fragment() {
     }
 
     private fun refreshAccountsSummary() {
+        val pillView = accountsStatusPill ?: return
         val statusView = accountsStatusView ?: return
         val actionBtn = accountsActionBtn ?: return
         viewLifecycleOwner.lifecycleScope.launch {
@@ -179,30 +211,54 @@ class ConsumerMeFragment : Fragment() {
                 .filter { it.state == AccountConnectionManager.ConnectionState.CONNECTED }
                 .map { it.provider.displayName }
             if (connectedNames.isEmpty()) {
-                statusView.text = getString(R.string.connected_accounts_summary_disconnected)
-                actionBtn.text = getString(R.string.account_action_sign_in)
+                pillView.setText(R.string.me_account_pill_disconnected)
+                pillView.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), R.color.downtube_status_disconnected_bg)
+                )
+                pillView.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.downtube_status_disconnected_fg)
+                )
+                statusView.setText(R.string.me_account_benefit_disconnected)
+                actionBtn.setText(R.string.account_action_sign_in)
             } else {
+                pillView.setText(R.string.me_account_pill_connected)
+                pillView.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), R.color.downtube_status_connected_bg)
+                )
+                pillView.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.downtube_status_connected_fg)
+                )
                 statusView.text = getString(
-                    R.string.connected_accounts_summary_connected,
+                    R.string.me_account_benefit_connected,
                     connectedNames.joinToString(", ")
                 )
-                actionBtn.text = getString(R.string.me_manage)
+                actionBtn.setText(R.string.me_manage)
             }
         }
     }
 
     private fun refreshStorageSummary() {
         val freeView = storageFreeView ?: return
-        val folderView = storageFolderView ?: return
+        val progressBar = storageProgress ?: return
         val rawPath = preferences.getString("video_path", FileUtil.getDefaultVideoPath()).orEmpty()
         val formattedPath = FileUtil.formatPath(rawPath).ifBlank { "Downloads/DownTube" }
-        val freeBytes = runCatching {
+        val (freeBytes, totalBytes) = runCatching {
             val dir = File(formattedPath).takeIf { it.exists() }
                 ?: Environment.getExternalStorageDirectory()
-            StatFs(dir.absolutePath).availableBytes
-        }.getOrDefault(0L)
+            val stat = StatFs(dir.absolutePath)
+            stat.availableBytes to stat.totalBytes
+        }.getOrDefault(0L to 0L)
 
-        freeView.text = getString(R.string.simple_storage_free, FileUtil.convertFileSize(freeBytes))
-        folderView.text = getString(R.string.me_download_folder, formattedPath)
+        freeView.text = getString(
+            R.string.me_storage_line_format,
+            FileUtil.convertFileSize(freeBytes),
+            formattedPath
+        )
+        val usedPercent = if (totalBytes > 0L) {
+            (((totalBytes - freeBytes).coerceAtLeast(0L) * 100L) / totalBytes).toInt().coerceIn(0, 100)
+        } else {
+            0
+        }
+        progressBar.setProgressCompat(usedPercent, false)
     }
 }

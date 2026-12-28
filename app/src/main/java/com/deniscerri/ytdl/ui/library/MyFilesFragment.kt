@@ -42,7 +42,12 @@ import com.deniscerri.ytdl.database.viewmodel.DownloadViewModel
 import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.ui.player.MediaPlayerActivity
 import com.deniscerri.ytdl.util.FileUtil
+import android.util.TypedValue
 import com.deniscerri.ytdl.util.simple.LibraryFilterHelper
+import com.deniscerri.ytdl.util.simple.LibrarySortHelper
+import com.deniscerri.ytdl.util.simple.LibrarySortOrder
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -75,10 +80,13 @@ class MyFilesFragment : Fragment() {
     private lateinit var searchInput: EditText
     private lateinit var searchClearBtn: ImageButton
     private lateinit var chipGroup: ChipGroup
+    private lateinit var summaryPill: TextView
+    private lateinit var sortChip: Chip
 
     private var allItems: List<HistoryItem> = emptyList()
     private var currentTab: LibraryFilterHelper.FilterTab = LibraryFilterHelper.FilterTab.ALL
     private var currentQuery: String = ""
+    private var currentSortOrder: LibrarySortOrder = LibrarySortOrder.NEWEST
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,7 +108,7 @@ class MyFilesFragment : Fragment() {
         val baseTop = header.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            header.setPadding(header.paddingLeft, baseTop + top, header.paddingRight, header.paddingBottom)
+            header.setPaddingRelative(header.paddingStart, baseTop + top, header.paddingEnd, header.paddingBottom)
             insets
         }
 
@@ -112,11 +120,21 @@ class MyFilesFragment : Fragment() {
         searchInput = view.findViewById(R.id.my_files_search)
         searchClearBtn = view.findViewById(R.id.my_files_search_clear)
         chipGroup = view.findViewById(R.id.my_files_chip_group)
+        summaryPill = view.findViewById(R.id.my_files_summary_pill)
+        sortChip = view.findViewById(R.id.my_files_sort_chip)
 
         adapter = MyFilesAdapter(
             onItemClick = { item -> handlePlayItem(item) },
+            onShareClick = { item ->
+                val primaryPath = item.downloadPath.firstOrNull().orEmpty()
+                if (primaryPath.isNotBlank()) {
+                    FileUtil.shareFileIntent(requireContext(), item.downloadPath)
+                }
+            },
             onMoreClick = { anchor, item -> showOverflowMenu(anchor, item) }
         )
+
+        sortChip.setOnClickListener { anchor -> showSortMenu(anchor) }
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
 
@@ -140,8 +158,8 @@ class MyFilesFragment : Fragment() {
 
         chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             currentTab = when (checkedIds.firstOrNull()) {
-                R.id.chip_filter_videos -> LibraryFilterHelper.FilterTab.VIDEOS
-                R.id.chip_filter_music -> LibraryFilterHelper.FilterTab.MUSIC
+                R.id.my_files_chip_videos -> LibraryFilterHelper.FilterTab.VIDEOS
+                R.id.my_files_chip_music -> LibraryFilterHelper.FilterTab.MUSIC
                 else -> LibraryFilterHelper.FilterTab.ALL
             }
             applyFilters()
@@ -162,10 +180,48 @@ class MyFilesFragment : Fragment() {
         }
     }
 
+    private fun showSortMenu(anchor: View) {
+        val popup = PopupMenu(requireContext(), anchor)
+        popup.menu.add(0, 1, 0, R.string.my_files_sort_newest)
+        popup.menu.add(0, 2, 1, R.string.my_files_sort_name)
+        popup.menu.add(0, 3, 2, R.string.my_files_sort_size)
+        popup.setOnMenuItemClickListener { menuItem ->
+            currentSortOrder = when (menuItem.itemId) {
+                2 -> LibrarySortOrder.NAME
+                3 -> LibrarySortOrder.SIZE
+                else -> LibrarySortOrder.NEWEST
+            }
+            sortChip.setText(
+                when (currentSortOrder) {
+                    LibrarySortOrder.NEWEST -> R.string.my_files_sort_newest
+                    LibrarySortOrder.NAME -> R.string.my_files_sort_name
+                    LibrarySortOrder.SIZE -> R.string.my_files_sort_size
+                }
+            )
+            applyFilters()
+            true
+        }
+        popup.show()
+    }
+
     private fun applyFilters() {
         val filtered = LibraryFilterHelper.filter(allItems, currentTab, currentQuery)
-        adapter.submitList(filtered)
-        val isEmpty = filtered.isEmpty()
+        val sorted = LibrarySortHelper.sortItems(filtered, currentSortOrder)
+        adapter.submitList(sorted)
+
+        val summary = LibrarySortHelper.summarizeLibrary(sorted)
+        if (summary.fileCount > 0) {
+            summaryPill.text = if (summary.fileCount == 1) {
+                getString(R.string.my_files_summary_single, summary.formattedTotalSize)
+            } else {
+                getString(R.string.my_files_summary_format, summary.fileCount, summary.formattedTotalSize)
+            }
+            summaryPill.isVisible = true
+        } else {
+            summaryPill.isVisible = false
+        }
+
+        val isEmpty = sorted.isEmpty()
         emptyState.isVisible = isEmpty
         recyclerView.isVisible = !isEmpty
         if (isEmpty) {
@@ -364,17 +420,21 @@ class MyFilesFragment : Fragment() {
 
     private class MyFilesAdapter(
         private val onItemClick: (HistoryItem) -> Unit,
+        private val onShareClick: (HistoryItem) -> Unit,
         private val onMoreClick: (View, HistoryItem) -> Unit
     ) : ListAdapter<HistoryItem, MyFilesAdapter.ViewHolder>(DIFF_CALLBACK) {
 
         private val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM)
 
         class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+            val thumbCard: MaterialCardView = view.findViewById(R.id.my_file_thumb_card)
             val thumb: ImageView = view.findViewById(R.id.my_file_thumb)
-            val badge: TextView = view.findViewById(R.id.my_file_type_badge)
+            val playOverlay: View = view.findViewById(R.id.my_file_play_overlay)
+            val durationPill: TextView = view.findViewById(R.id.my_file_duration_pill)
             val title: TextView = view.findViewById(R.id.my_file_title)
             val author: TextView = view.findViewById(R.id.my_file_author)
             val meta: TextView = view.findViewById(R.id.my_file_meta)
+            val shareBtn: ImageButton = view.findViewById(R.id.my_file_share_btn)
             val moreBtn: ImageButton = view.findViewById(R.id.my_file_more_btn)
         }
 
@@ -388,8 +448,22 @@ class MyFilesFragment : Fragment() {
             val item = getItem(position)
             val category = LibraryFilterHelper.classify(item)
             val isMusic = category == LibraryFilterHelper.FilterTab.MUSIC
+            val dm = holder.itemView.resources.displayMetrics
 
-            holder.badge.text = if (isMusic) "MUSIC" else "VIDEO"
+            val targetW = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, if (isMusic) 60f else 96f, dm).toInt()
+            val targetH = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, if (isMusic) 60f else 54f, dm).toInt()
+            if (holder.thumbCard.layoutParams.width != targetW || holder.thumbCard.layoutParams.height != targetH) {
+                holder.thumbCard.layoutParams = holder.thumbCard.layoutParams.apply {
+                    width = targetW
+                    height = targetH
+                }
+            }
+
+            holder.playOverlay.isVisible = !isMusic
+            val cleanDuration = item.duration.trim().takeIf { it.isNotBlank() && it != "-1" && it != "0" }
+            holder.durationPill.text = cleanDuration.orEmpty()
+            holder.durationPill.isVisible = !isMusic && cleanDuration != null
+
             holder.title.text = item.title.ifBlank { item.url }
             holder.author.text = item.author
             holder.author.isVisible = item.author.isNotBlank()
@@ -415,12 +489,15 @@ class MyFilesFragment : Fragment() {
                     .load(item.thumb)
                     .placeholder(placeholder)
                     .error(placeholder)
+                    .fit()
+                    .centerCrop()
                     .into(holder.thumb)
             } else {
                 holder.thumb.setImageResource(placeholder)
             }
 
             holder.itemView.setOnClickListener { onItemClick(item) }
+            holder.shareBtn.setOnClickListener { onShareClick(item) }
             holder.moreBtn.setOnClickListener { onMoreClick(it, item) }
         }
 

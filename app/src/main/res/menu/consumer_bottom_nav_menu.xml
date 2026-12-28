@@ -1,24 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    android:theme="@style/BaseTheme">
-
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/discoverFragment"
-        android:icon="@drawable/ic_language"
+        android:icon="@drawable/sel_nav_discover"
         android:title="@string/nav_discover" />
-
     <item
         android:id="@+id/downloadQueueMainFragment"
-        android:icon="@drawable/baseline_downloading_24"
+        android:icon="@drawable/sel_nav_downloads"
         android:title="@string/downloads" />
-
     <item
         android:id="@+id/myFilesFragment"
-        android:icon="@drawable/baseline_folder_24"
+        android:icon="@drawable/sel_nav_my_files"
         android:title="@string/nav_my_files" />
-
     <item
         android:id="@+id/consumerMeFragment"
-        android:icon="@drawable/baseline_person_24"
+        android:icon="@drawable/sel_nav_me"
         android:title="@string/nav_me" />
 </menu>
