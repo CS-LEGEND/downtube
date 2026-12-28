@@ -215,4 +215,17 @@
         android:id="@+id/downloadsAlreadyExistDialog"
         android:name="com.deniscerri.ytdl.ui.downloadcard.DownloadsAlreadyExistDialog"
         android:label="DownloadsAlreadyExistDialog" />
+
+    <fragment
+        android:id="@+id/discoverFragment"
+        android:name="com.deniscerri.ytdl.ui.discover.DiscoverFragment"
+        android:label="DiscoverFragment" />
+    <fragment
+        android:id="@+id/myFilesFragment"
+        android:name="com.deniscerri.ytdl.ui.library.MyFilesFragment"
+        android:label="MyFilesFragment" />
+    <fragment
+        android:id="@+id/consumerMeFragment"
+        android:name="com.deniscerri.ytdl.ui.more.ConsumerMeFragment"
+        android:label="ConsumerMeFragment" />
 </navigation>

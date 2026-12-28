@@ -44,6 +44,8 @@ import com.deniscerri.ytdl.database.viewmodel.DownloadViewModel
 import com.deniscerri.ytdl.database.viewmodel.ResultViewModel
 import com.deniscerri.ytdl.database.viewmodel.SettingsViewModel
 import com.deniscerri.ytdl.ui.BaseActivity
+import com.deniscerri.ytdl.ui.discover.DiscoverFragment
+import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.ui.home.HomeFragment
 import com.deniscerri.ytdl.ui.downloads.DownloadQueueMainFragment
 import com.deniscerri.ytdl.ui.downloads.HistoryFragment
@@ -84,6 +86,7 @@ class MainActivity : BaseActivity() {
 
     lateinit var context: Context
     private lateinit var preferences: SharedPreferences
+    private var isConsumerShellActive: Boolean = false
     private lateinit var resultViewModel: ResultViewModel
     private lateinit var cookieViewModel: CookieViewModel
     private lateinit var downloadViewModel: DownloadViewModel
@@ -150,19 +153,38 @@ class MainActivity : BaseActivity() {
 
         NavbarUtil.init(this)
 
-        navigationBarView?.apply {
-            if (savedInstanceState == null){
-                val graph = navController.navInflater.inflate(R.navigation.nav_graph)
-                graph.setStartDestination(NavbarUtil.getStartFragmentId(this@MainActivity))
-                navController.graph = graph
-            }
-            applyNavBarStyle()
+        isConsumerShellActive = DownloadSheetRouter.isSimpleModeEnabled(preferences)
 
-            val showingDownloadQueue = NavbarUtil.getNavBarItems(this@MainActivity).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
+        navigationBarView?.apply {
+            if (isConsumerShellActive) {
+                menu.clear()
+                inflateMenu(R.menu.consumer_bottom_nav_menu)
+                labelVisibilityMode = NavigationBarView.LABEL_VISIBILITY_LABELED
+                if (savedInstanceState == null) {
+                    val graph = navController.navInflater.inflate(R.navigation.nav_graph)
+                    graph.setStartDestination(R.id.discoverFragment)
+                    navController.graph = graph
+                }
+            } else {
+                if (savedInstanceState == null){
+                    val graph = navController.navInflater.inflate(R.navigation.nav_graph)
+                    graph.setStartDestination(NavbarUtil.getStartFragmentId(this@MainActivity))
+                    navController.graph = graph
+                }
+                applyNavBarStyle()
+            }
+
+            val showingDownloadQueue = isConsumerShellActive ||
+                NavbarUtil.getNavBarItems(this@MainActivity).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
 
             setupWithNavController(navController)
             setOnItemReselectedListener {
                 when (it.itemId) {
+                    R.id.discoverFragment -> {
+                        kotlin.runCatching {
+                            (navHostFragment.childFragmentManager.primaryNavigationFragment as? DiscoverFragment)?.scrollToTopOrHome()
+                        }
+                    }
                     R.id.homeFragment -> {
                         kotlin.runCatching {
                             (navHostFragment.childFragmentManager.primaryNavigationFragment!! as HomeFragment).scrollToTop()
@@ -207,7 +229,16 @@ class MainActivity : BaseActivity() {
                 }
             }
 
-            val showingNavbarItems = NavbarUtil.getNavBarItems(this@MainActivity).filter { it.isVisible }.map { it.itemId }
+            val showingNavbarItems = if (isConsumerShellActive) {
+                listOf(
+                    R.id.discoverFragment,
+                    R.id.downloadQueueMainFragment,
+                    R.id.myFilesFragment,
+                    R.id.consumerMeFragment
+                )
+            } else {
+                NavbarUtil.getNavBarItems(this@MainActivity).filter { it.isVisible }.map { it.itemId }
+            }
             navController.addOnDestinationChangedListener { _, destination, _ ->
                 Handler(Looper.getMainLooper()).post {
                     if (showingNavbarItems.contains(destination.id)) {
@@ -390,6 +421,19 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         window.statusBarColor = getColor(android.R.color.transparent)
+        if (::preferences.isInitialized && DownloadSheetRouter.isSimpleModeEnabled(preferences) != isConsumerShellActive) {
+            restartForShellSwitch()
+        }
+    }
+
+    fun restartForShellSwitch() {
+        val restartIntent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(restartIntent)
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 
     override fun onNewIntent(intent: Intent) {

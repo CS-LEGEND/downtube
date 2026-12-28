@@ -21,7 +21,9 @@ import com.deniscerri.ytdl.database.models.DownloadItem
 import com.deniscerri.ytdl.database.repository.DownloadRepository
 import com.deniscerri.ytdl.util.Extensions.loadBlurryThumbnail
 import com.deniscerri.ytdl.util.FileUtil
+import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.util.WorkerEventBus
+import com.deniscerri.ytdl.util.simple.DownloadStageFormatter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
@@ -105,8 +107,17 @@ class ActiveDownloadAdapter(onItemClickListener: OnItemClickListener, activity: 
         val output = card.findViewById<TextView>(R.id.output)
         output.tag = "${item.id}##output"
         val latest = WorkerEventBus.latest.value[item.id]
-        progressBar.progress = latest?.progress ?: 0
-        output.text = latest?.output ?: ""
+        val latestProgress = latest?.progress ?: 0
+        progressBar.progress = latestProgress
+        output.text = if (DownloadSheetRouter.isSimpleModeEnabled(sharedPreferences)) {
+            DownloadStageFormatter.format(
+                status = item.status,
+                progress = latestProgress,
+                rawOutput = latest?.output
+            ).label
+        } else {
+            latest?.output ?: ""
+        }
 
         output.setOnClickListener {
             onItemClickListener.onOutputClick(item)

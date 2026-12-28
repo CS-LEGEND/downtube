@@ -28,7 +28,9 @@ import com.deniscerri.ytdl.database.viewmodel.DownloadViewModel
 import com.deniscerri.ytdl.ui.adapter.ActiveDownloadAdapter
 import com.deniscerri.ytdl.util.Extensions.forceFastScrollMode
 import com.deniscerri.ytdl.util.NotificationUtil
+import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.util.WorkerEventBus
+import com.deniscerri.ytdl.util.simple.DownloadStageFormatter
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlinx.coroutines.Dispatchers
@@ -110,7 +112,16 @@ class ActiveDownloadsFragment : Fragment(), ActiveDownloadAdapter.OnItemClickLis
                     requireActivity().runOnUiThread {
                         try {
                             progressBar?.setProgressCompat(event.progress, true)
-                            outputText?.text = event.output
+                            val displayOutput = if (DownloadSheetRouter.isSimpleModeEnabled(preferences)) {
+                                DownloadStageFormatter.format(
+                                    status = "Active",
+                                    progress = event.progress,
+                                    rawOutput = event.output
+                                ).label
+                            } else {
+                                event.output
+                            }
+                            outputText?.text = displayOutput
                         }catch (ignored: Exception) {}
                     }
                 }

@@ -542,6 +542,12 @@
             android:launchMode="standard"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ui.player.MediaPlayerActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:supportsPictureInPicture="true" />
+
         <receiver android:name=".receiver.CancelDownloadNotificationReceiver" />
         <receiver android:name=".receiver.CancelWorkReceiver" />
         <receiver android:name=".receiver.PauseDownloadNotificationReceiver" />
