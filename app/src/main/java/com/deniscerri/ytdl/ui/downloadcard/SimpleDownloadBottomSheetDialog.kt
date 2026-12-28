@@ -37,6 +37,7 @@ import com.deniscerri.ytdl.receiver.ShareActivity
 import com.deniscerri.ytdl.util.FileUtil
 import com.deniscerri.ytdl.ui.more.cookies.AccountSignInActivity
 import com.deniscerri.ytdl.util.simple.AccountConnectionManager
+import com.deniscerri.ytdl.util.simple.BidiTextHelper
 import com.deniscerri.ytdl.util.simple.FriendlyErrorMessage
 import com.deniscerri.ytdl.util.simple.SupportedAccountProvider
 import com.deniscerri.ytdl.util.simple.SimpleDownloadUiHelper
@@ -506,11 +507,12 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         }
 
         val sizeLabel = SimpleDownloadUiHelper.formatFileSize(option.estimatedBytes)
+        val isolatedLabel = BidiTextHelper.isolateLtr(option.label)
         downloadBtn.isEnabled = true
         downloadBtn.text = if (sizeLabel.isNotBlank()) {
-            getString(R.string.simple_download_cta_with_size, option.label, sizeLabel)
+            getString(R.string.simple_download_cta_with_size, isolatedLabel, BidiTextHelper.isolateLtr(sizeLabel))
         } else {
-            getString(R.string.simple_download_cta_with_label, option.label)
+            getString(R.string.simple_download_cta_with_label, isolatedLabel)
         }
 
         updateStorageRow(option.estimatedBytes)
@@ -534,10 +536,11 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         }
         storageText.setTextColor(tintColor)
         storageIcon.imageTintList = ColorStateList.valueOf(tintColor)
+        val isolatedFree = BidiTextHelper.isolateLtr(freeFormatted)
         storageText.text = if (isLow) {
-            getString(R.string.simple_storage_low, freeFormatted)
+            getString(R.string.simple_storage_low, isolatedFree)
         } else {
-            getString(R.string.simple_storage_free, freeFormatted)
+            getString(R.string.simple_storage_free, isolatedFree)
         }
     }
 

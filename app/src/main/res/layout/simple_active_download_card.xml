@@ -52,6 +52,7 @@
 
             <TextView
                 android:id="@+id/title"
+                android:textDirection="firstStrong"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -85,6 +86,7 @@
 
                 <TextView
                     android:id="@+id/output"
+                    android:textDirection="ltr"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"

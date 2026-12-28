@@ -98,6 +98,7 @@
 
                 <EditText
                     android:id="@+id/my_files_search"
+                    android:textDirection="anyRtl"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="8dp"

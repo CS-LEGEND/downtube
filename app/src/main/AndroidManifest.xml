@@ -64,7 +64,6 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="locale"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustPan">

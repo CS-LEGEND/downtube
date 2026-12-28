@@ -10,7 +10,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -28,11 +30,15 @@ import com.deniscerri.ytdl.ui.more.cookies.ConnectedAccountsBottomSheetDialog
 import com.deniscerri.ytdl.ui.more.settings.SettingsActivity
 import com.deniscerri.ytdl.ui.more.terminal.TerminalActivity
 import com.deniscerri.ytdl.util.FileUtil
+import com.deniscerri.ytdl.util.LocaleUtil
 import com.deniscerri.ytdl.util.ThemeUtil
 import com.deniscerri.ytdl.util.simple.AccountConnectionManager
+import com.deniscerri.ytdl.util.simple.AppLanguageOption
+import com.deniscerri.ytdl.util.simple.BidiTextHelper
 import com.deniscerri.ytdl.util.simple.StickyQualityStore
 import com.deniscerri.ytdl.util.simple.ThemeModeMapper
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -59,6 +65,7 @@ class ConsumerMeFragment : Fragment() {
     private var storageProgress: LinearProgressIndicator? = null
     private var storageSavedFilesView: TextView? = null
     private var themeToggleGroup: MaterialButtonToggleGroup? = null
+    private var languageValueView: TextView? = null
     private var isSyncingThemeToggle: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,9 +97,10 @@ class ConsumerMeFragment : Fragment() {
         storageProgress = view.findViewById(R.id.me_storage_progress)
         storageSavedFilesView = view.findViewById(R.id.me_storage_saved_files)
         themeToggleGroup = view.findViewById(R.id.me_theme_toggle_group)
+        languageValueView = view.findViewById(R.id.me_language_value)
 
         view.findViewById<TextView>(R.id.me_about_summary).text =
-            getString(R.string.me_about_summary, BuildConfig.VERSION_NAME)
+            getString(R.string.me_about_summary, BidiTextHelper.isolateLtr(BuildConfig.VERSION_NAME))
 
         val openAccounts = View.OnClickListener {
             val existing = childFragmentManager.findFragmentByTag("ConnectedAccountsBottomSheetDialog")
@@ -115,6 +123,11 @@ class ConsumerMeFragment : Fragment() {
                 else -> return@addOnButtonCheckedListener
             }
             ThemeUtil.applyThemeMode(requireContext(), targetMode)
+        }
+
+        syncLanguageSummary()
+        view.findViewById<View>(R.id.me_row_language).setOnClickListener {
+            showLanguagePickerDialog()
         }
 
         val simpleSwitch = view.findViewById<MaterialSwitch>(R.id.me_switch_simple_mode)
@@ -153,6 +166,7 @@ class ConsumerMeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         syncThemeSwitcherSelection()
+        syncLanguageSummary()
         refreshAccountsSummary()
         refreshStorageSummary()
     }
@@ -165,6 +179,7 @@ class ConsumerMeFragment : Fragment() {
         storageProgress = null
         storageSavedFilesView = null
         themeToggleGroup = null
+        languageValueView = null
         super.onDestroyView()
     }
 
@@ -173,10 +188,63 @@ class ConsumerMeFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 dao.getAllHistory().collectLatest { list ->
-                    storageSavedFilesView?.text = getString(R.string.me_storage_saved_files, list.size)
+                    storageSavedFilesView?.text = resources.getQuantityString(
+                        R.plurals.me_storage_saved_files_plural,
+                        list.size,
+                        list.size
+                    )
                 }
             }
         }
+    }
+
+    private fun syncLanguageSummary() {
+        val labelView = languageValueView ?: return
+        if (!LocaleUtil.isOverridden()) {
+            labelView.setText(R.string.me_language_system)
+            return
+        }
+        val activeTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val option = AppLanguageOption.fromLanguageTag(activeTag)
+        val label = option.nativeLabel
+            ?: LocaleUtil.displayName(LocaleUtil.currentLocale(), LocaleUtil.supportedLocales(requireContext()))
+        labelView.text = label
+    }
+
+    private fun showLanguagePickerDialog() {
+        val options = listOf(
+            AppLanguageOption.SYSTEM,
+            AppLanguageOption.ENGLISH,
+            AppLanguageOption.ARABIC
+        )
+        val labels = arrayOf(
+            getString(R.string.me_language_system),
+            getString(R.string.me_language_english),
+            getString(R.string.me_language_arabic)
+        )
+        val currentOption = if (!LocaleUtil.isOverridden()) {
+            AppLanguageOption.SYSTEM
+        } else {
+            AppLanguageOption.fromLanguageTag(AppCompatDelegate.getApplicationLocales().toLanguageTags())
+        }
+        val checkedIndex = options.indexOf(currentOption).coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.me_language_dialog_title)
+            .setSingleChoiceItems(labels, checkedIndex) { dialog, which ->
+                val picked = options[which]
+                val tag = AppLanguageOption.resolveLocaleTag(picked)
+                val locales = if (tag.isEmpty()) {
+                    LocaleListCompat.getEmptyLocaleList()
+                } else {
+                    LocaleListCompat.forLanguageTags(tag)
+                }
+                AppCompatDelegate.setApplicationLocales(locales)
+                syncLanguageSummary()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun syncThemeSwitcherSelection() {
@@ -251,8 +319,8 @@ class ConsumerMeFragment : Fragment() {
 
         freeView.text = getString(
             R.string.me_storage_line_format,
-            FileUtil.convertFileSize(freeBytes),
-            formattedPath
+            BidiTextHelper.isolateLtr(FileUtil.convertFileSize(freeBytes)),
+            BidiTextHelper.isolateLtr(formattedPath)
         )
         val usedPercent = if (totalBytes > 0L) {
             (((totalBytes - freeBytes).coerceAtLeast(0L) * 100L) / totalBytes).toInt().coerceIn(0, 100)

@@ -968,4 +968,20 @@
     <string name="me_more_pro_title">More &amp; Pro Tools</string>
     <string name="me_about_title">About DownTube</string>
     <string name="me_about_summary">Version %1$s • Fast, clean media downloader</string>
+    <!-- Milestone 8: Per-App Language Switcher & Plurals -->
+    <string name="me_language_title">Language</string>
+    <string name="me_language_system">System Default</string>
+    <string name="me_language_dialog_title">Choose app language</string>
+    <string name="me_language_english" translatable="false">English</string>
+    <string name="me_language_arabic" translatable="false">العربية</string>
+    <plurals name="my_files_count_summary">
+        <item quantity="zero">0 files • %2$s</item>
+        <item quantity="one">%1$d file • %2$s</item>
+        <item quantity="other">%1$d files • %2$s</item>
+    </plurals>
+    <plurals name="me_storage_saved_files_plural">
+        <item quantity="zero">No saved files in My Files</item>
+        <item quantity="one">%1$d saved file in My Files</item>
+        <item quantity="other">%1$d saved files in My Files</item>
+    </plurals>
 </resources>

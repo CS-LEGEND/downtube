@@ -9,6 +9,7 @@
     <!-- Media3 PlayerView -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/media_player_view"
+        android:layoutDirection="ltr"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:resize_mode="fit"
@@ -48,6 +49,7 @@
 
         <TextView
             android:id="@+id/media_audio_title"
+            android:textDirection="firstStrong"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -92,6 +94,7 @@
 
         <TextView
             android:id="@+id/media_title"
+            android:textDirection="firstStrong"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="8dp"

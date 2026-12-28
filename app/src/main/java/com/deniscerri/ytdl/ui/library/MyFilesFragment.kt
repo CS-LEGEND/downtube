@@ -42,6 +42,7 @@ import com.deniscerri.ytdl.database.viewmodel.DownloadViewModel
 import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.ui.player.MediaPlayerActivity
 import com.deniscerri.ytdl.util.FileUtil
+import com.deniscerri.ytdl.util.simple.BidiTextHelper
 import android.util.TypedValue
 import com.deniscerri.ytdl.util.simple.LibraryFilterHelper
 import com.deniscerri.ytdl.util.simple.LibrarySortHelper
@@ -211,11 +212,12 @@ class MyFilesFragment : Fragment() {
 
         val summary = LibrarySortHelper.summarizeLibrary(sorted)
         if (summary.fileCount > 0) {
-            summaryPill.text = if (summary.fileCount == 1) {
-                getString(R.string.my_files_summary_single, summary.formattedTotalSize)
-            } else {
-                getString(R.string.my_files_summary_format, summary.fileCount, summary.formattedTotalSize)
-            }
+            summaryPill.text = resources.getQuantityString(
+                R.plurals.my_files_count_summary,
+                summary.fileCount,
+                summary.fileCount,
+                BidiTextHelper.isolateLtr(summary.formattedTotalSize)
+            )
             summaryPill.isVisible = true
         } else {
             summaryPill.isVisible = false

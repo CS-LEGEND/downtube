@@ -65,6 +65,7 @@
                 <!-- Bottom-End Duration Pill (Video Only) -->
                 <TextView
                     android:id="@+id/my_file_duration_pill"
+                    android:textDirection="ltr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
@@ -92,6 +93,7 @@
 
             <TextView
                 android:id="@+id/my_file_title"
+                android:textDirection="firstStrong"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -104,6 +106,7 @@
 
             <TextView
                 android:id="@+id/my_file_author"
+                android:textDirection="firstStrong"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
