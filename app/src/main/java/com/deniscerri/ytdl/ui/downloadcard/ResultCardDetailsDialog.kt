@@ -370,8 +370,9 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
             downloadCardViewModel.setResultItem(item)
             downloadCardViewModel.setDownloadItem(null)
             bundle.putSerializable("type", type)
+            val destId = DownloadSheetRouter.destinationId(sharedPreferences, item, type)
             findNavController().navigateUp()
-            findNavController().navigate(R.id.downloadBottomSheetDialog, bundle)
+            findNavController().navigate(destId, bundle)
         } else {
             lifecycleScope.launch{
                 val downloadItem = withContext(Dispatchers.IO){

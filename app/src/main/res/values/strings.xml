@@ -821,4 +821,27 @@
     <string name="gallery_select_files">Select at least one file</string>
     <string name="select_files">Select files</string>
     <string name="gallery_selected_of">%1$d of %2$s selected</string>
+
+    <!-- Milestone 3: Simple Mode & SnapTube-Style Download Sheet -->
+    <string name="simple_mode_category">Quick Download</string>
+    <string name="simple_mode_title">Simple Mode</string>
+    <string name="simple_mode_summary">Show a clean, quick quality picker instead of advanced technical options</string>
+    <string name="remember_last_quality_title">Remember last download quality</string>
+    <string name="remember_last_quality_summary">Automatically highlight and pre-select the resolution or audio format you used last time</string>
+    <string name="simple_section_music">Music</string>
+    <string name="simple_section_video">Video</string>
+    <string name="simple_last_used_badge">Last Used</string>
+    <string name="simple_data_saver_badge">Data Saver</string>
+    <string name="simple_checking_qualities">Checking available qualities…</string>
+    <string name="simple_advanced_options">Advanced options</string>
+    <string name="simple_open_advanced_options">Open Advanced Options</string>
+    <string name="simple_retry">Retry</string>
+    <string name="simple_storage_free">%1$s free</string>
+    <string name="simple_storage_low">%1$s free • Low storage</string>
+    <string name="simple_download_cta">Download</string>
+    <string name="simple_download_cta_with_label">Download • %1$s</string>
+    <string name="simple_download_cta_with_size">Download • %1$s (%2$s)</string>
+    <string name="simple_downloading_toast_video">Downloading %1$s video…</string>
+    <string name="simple_downloading_toast_audio">Downloading %1$s audio…</string>
+    <string name="simple_loading_media_title">Loading media details…</string>
 </resources>

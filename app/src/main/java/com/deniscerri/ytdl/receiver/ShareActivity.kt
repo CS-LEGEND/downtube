@@ -35,6 +35,7 @@ import com.deniscerri.ytdl.database.viewmodel.DownloadViewModel
 import com.deniscerri.ytdl.database.viewmodel.HistoryViewModel
 import com.deniscerri.ytdl.database.viewmodel.ResultViewModel
 import com.deniscerri.ytdl.ui.BaseActivity
+import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.util.Extensions.extractURL
 import com.deniscerri.ytdl.util.ThemeUtil
 import kotlinx.coroutines.CoroutineScope
@@ -187,11 +188,16 @@ class ShareActivity : BaseActivity() {
 
                 val downloadType = DownloadType.valueOf(type ?: downloadViewModel.getDownloadType(url = inputQuery).toString())
                 if (sharedPreferences.getBoolean("download_card", true) && !background){
-                    downloadCardViewModel.setResultItem(existing ?: downloadViewModel.createEmptyResultItem(inputQuery))
+                    val targetResult = existing ?: downloadViewModel.createEmptyResultItem(inputQuery)
+                    downloadCardViewModel.setResultItem(targetResult)
                     downloadCardViewModel.setDownloadItem(null)
                     val bundle = Bundle()
                     bundle.putSerializable("type", downloadType)
-                    navController.setGraph(R.navigation.share_nav_graph, bundle)
+                    val graph = navController.navInflater.inflate(R.navigation.share_nav_graph)
+                    graph.setStartDestination(
+                        DownloadSheetRouter.destinationId(sharedPreferences, targetResult, downloadType)
+                    )
+                    navController.setGraph(graph, bundle)
                 }else{
                     Toast.makeText(this@ShareActivity, "${getString(R.string.downloading)} $inputQuery", Toast.LENGTH_SHORT).show()
                     val result = existing ?: downloadViewModel.createEmptyResultItem(inputQuery)

@@ -165,6 +165,17 @@
             android:label="AppearanceSettingsFragment" />
     </navigation>
     <dialog
+        android:id="@+id/simpleDownloadBottomSheetDialog"
+        android:name="com.deniscerri.ytdl.ui.downloadcard.SimpleDownloadBottomSheetDialog"
+        android:label="SimpleDownloadBottomSheetDialog" >
+        <action
+            android:id="@+id/action_simpleDownloadBottomSheetDialog_to_downloadBottomSheetDialog"
+            app:destination="@id/downloadBottomSheetDialog"
+            app:launchSingleTop="true"
+            app:popUpTo="@id/simpleDownloadBottomSheetDialog"
+            app:popUpToInclusive="true" />
+    </dialog>
+    <dialog
         android:id="@+id/downloadBottomSheetDialog"
         android:name="com.deniscerri.ytdl.ui.downloadcard.DownloadBottomSheetDialog"
         android:label="DownloadBottomSheetDialog" >

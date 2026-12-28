@@ -69,6 +69,7 @@ import com.deniscerri.ytdl.database.viewmodel.HistoryViewModel
 import com.deniscerri.ytdl.database.viewmodel.ResultViewModel
 import com.deniscerri.ytdl.ui.SearchStatusView
 import com.deniscerri.ytdl.ui.adapter.HomeAdapter
+import com.deniscerri.ytdl.ui.downloadcard.DownloadSheetRouter
 import com.deniscerri.ytdl.ui.adapter.LoadMoreAdapter
 import com.deniscerri.ytdl.ui.adapter.SearchSuggestionsAdapter
 import com.deniscerri.ytdl.ui.more.cookies.WebViewActivity
@@ -966,18 +967,22 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         type: DownloadType,
         disableUpdateData : Boolean = false
     ){
-        if(findNavController().currentBackStack.value.firstOrNull {it.destination.id == R.id.downloadBottomSheetDialog} == null &&
-            findNavController().currentDestination?.id == R.id.homeFragment
-            ){
+        val hasOpenSheet = findNavController().currentBackStack.value.any {
+            it.destination.id == R.id.downloadBottomSheetDialog ||
+                it.destination.id == R.id.simpleDownloadBottomSheetDialog
+        }
+        if(!hasOpenSheet && findNavController().currentDestination?.id == R.id.homeFragment){
             //show the fragment if its not in the backstack
+            val resolvedType = downloadViewModel.getDownloadType(type, resultItem.url)
             val bundle = Bundle()
             downloadCardViewModel.setResultItem(resultItem)
             downloadCardViewModel.setDownloadItem(null)
-            bundle.putSerializable("type", downloadViewModel.getDownloadType(type, resultItem.url))
+            bundle.putSerializable("type", resolvedType)
             if (disableUpdateData) {
                 bundle.putBoolean("disableUpdateData", true)
             }
-            findNavController().navigate(R.id.downloadBottomSheetDialog, bundle)
+            val destId = DownloadSheetRouter.destinationId(sharedPreferences!!, resultItem, resolvedType)
+            findNavController().navigate(destId, bundle)
         }
     }
 
