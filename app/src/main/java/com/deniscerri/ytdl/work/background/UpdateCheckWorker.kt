@@ -93,10 +93,10 @@ class UpdateCheckWorker(
 
     companion object {
 
-        const val WORK_NAME = "ytdlnis_update_check"
+        const val WORK_NAME = "downtube_update_check"
         const val PREF_ENABLED = "background_update_check"
         const val PREF_TYPES = "background_update_check_types"
-        val DEFAULT_TYPES = setOf("app", "packages", "ytdlp", "gallerydl")
+        val DEFAULT_TYPES = setOf("packages", "ytdlp", "gallerydl")
 
         /** Schedules the worker when the user has it enabled, cancels it otherwise. */
         fun sync(context: Context) {

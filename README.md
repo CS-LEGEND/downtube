@@ -1,3 +1,13 @@
+# DownTube
+
+**DownTube** is an independent derivative fork of [YTDLnis](https://github.com/deniscerri/ytdlnis) (created by Denis Cerri and contributors), licensed under the **GNU General Public License v3.0** (`LICENSE`).
+
+- **Repository:** https://github.com/CS-LEGEND/downtube
+- **Application ID:** `com.cs.downtube` (installs side-by-side with official YTDLnis)
+- **Upstream Project:** [deniscerri/ytdlnis](https://github.com/deniscerri/ytdlnis)
+
+---
+
 <h1 align="center">
 	<img src="fastlane/metadata/android/en-US/images/icon.png" width="25%" /> <br>
 	YTDLnis

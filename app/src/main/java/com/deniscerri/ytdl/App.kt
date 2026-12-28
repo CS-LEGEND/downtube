@@ -110,7 +110,7 @@ class App : Application() {
 
     private fun initPicasso() {
         // hosts like Wikimedia answer 403 to okhttp's generic User-Agent, which blanks gallery previews
-        val userAgent = "YTDLnis/${BuildConfig.VERSION_NAME} (https://github.com/deniscerri/ytdlnis)"
+        val userAgent = "DownTube/${BuildConfig.VERSION_NAME} (https://github.com/CS-LEGEND/downtube)"
         val client = OkHttpClient.Builder()
             .cache(Cache(File(cacheDir, "picasso-cache"), 50L * 1024 * 1024))
             .addInterceptor { chain ->

@@ -37,7 +37,7 @@ object AppUpdateSettingsModule : SettingModule {
                     version = BuildConfig.VERSION_NAME
                     showButton = canUpdateApp
                     buttonText = null
-                    status = restingStatus(preferences.getBoolean("update_app", true))
+                    status = restingStatus(preferences.getBoolean("update_app", false))
                     onButtonClick = { checkForUpdates(context, host, preferences) }
                     refreshDetails(context, this, preferences)
                 }

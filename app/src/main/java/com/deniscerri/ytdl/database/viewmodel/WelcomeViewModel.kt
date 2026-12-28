@@ -9,7 +9,7 @@ class WelcomeViewModel : ViewModel() {
 
     // set when a restored backup brought its own settings, so its folders may need access again
     var restoredSettings = false
-    var updateApp = true
+    var updateApp = false
     var autoUpdateYtdlp = true
     var autoUpdateGalleryDl = true
     var backgroundUpdateCheck = true

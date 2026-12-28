@@ -423,9 +423,9 @@ object FileUtil {
 
         val externalPath = context.getExternalFilesDir(null)
         return if (externalPath == null){
-            context.cacheDir.absolutePath + "/ytdlnis_cache/"
+            context.cacheDir.absolutePath + "/downtube_cache/"
         }else{
-            externalPath.absolutePath + "/ytdlnis_cache/"
+            externalPath.absolutePath + "/downtube_cache/"
         }
     }
 
@@ -483,7 +483,7 @@ object FileUtil {
     }
 
     fun getDefaultApplicationPath() : String {
-        return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)?.absolutePath + File.separator + "YTDLnis"
+        return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)?.absolutePath + File.separator + "DownTube"
     }
 
     fun getDownloadArchivePath(context: Context) : String {

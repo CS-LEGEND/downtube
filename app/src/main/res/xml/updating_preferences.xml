@@ -45,7 +45,7 @@
             android:dialogTitle="@string/background_update_check_types"
             android:entries="@array/background_update_check_types"
             android:entryValues="@array/background_update_check_types_values"
-            android:defaultValue="@array/background_update_check_types_values"
+            android:defaultValue="@array/background_update_check_types_default_values"
             app:key="background_update_check_types"
             app:title="@string/background_update_check_types" />
 
