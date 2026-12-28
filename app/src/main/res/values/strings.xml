@@ -828,6 +828,7 @@
     <string name="simple_mode_summary">Show a clean, quick quality picker instead of advanced technical options</string>
     <string name="remember_last_quality_title">Remember last download quality</string>
     <string name="remember_last_quality_summary">Automatically highlight and pre-select the resolution or audio format you used last time</string>
+    <string name="simple_copied_link_header">Link you copied</string>
     <string name="simple_section_music">Music</string>
     <string name="simple_section_video">Video</string>
     <string name="simple_last_used_badge">Last Used</string>

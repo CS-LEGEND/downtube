@@ -280,9 +280,10 @@ object SimpleQualityMapper {
         if (height < 200) return null
         val exact = STANDARD_VIDEO_TIERS.firstOrNull { it == height }
         if (exact != null) return exact
-        val nearest = STANDARD_VIDEO_TIERS.minByOrNull { abs(it - height) } ?: return null
-        // Snap near-standard heights (e.g., 1088p -> 1080p, 718p -> 720p) within 10%
-        return if (abs(nearest - height) <= (nearest * 0.10)) nearest else null
+        val nearest = STANDARD_VIDEO_TIERS.minByOrNull { abs(it - height) } ?: return height
+        // Snap near-standard heights (e.g., 1088p -> 1080p, 718p -> 720p, 540p -> 480p) within 15%,
+        // otherwise preserve the stream's short-edge tier so valid qualities are never silently dropped.
+        return if (abs(nearest - height) <= (nearest * 0.15)) nearest else height
     }
 
     private fun videoTierBadge(tier: Int): String? = when (tier) {

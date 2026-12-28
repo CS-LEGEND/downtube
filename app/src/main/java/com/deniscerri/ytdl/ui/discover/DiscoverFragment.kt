@@ -65,9 +65,9 @@ class DiscoverFragment : Fragment() {
         private const val DEFAULT_HOME_URL = "https://m.youtube.com"
         private const val KEY_LAST_URL = "discover_last_url"
 
-        // Shared across fragment recreations in the current app process so the clipboard
-        // banner never nags repeatedly for the same dismissed/handled URL.
-        private val clipboardLinkGuard = ClipboardLinkGuard()
+        // Shared across MainActivity and DiscoverFragment so auto-popped clipboard links
+        // never re-trigger the inline banner or nag repeatedly for the same URL.
+        private val clipboardLinkGuard = ClipboardLinkGuard.shared
     }
 
     private lateinit var preferences: SharedPreferences

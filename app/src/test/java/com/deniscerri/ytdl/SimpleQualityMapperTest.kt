@@ -185,6 +185,38 @@ class SimpleQualityMapperTest {
     }
 
     @Test
+    fun map_handlesVerticalPortraitShortsResolutionsCorrectly() {
+        fun portraitVideo(id: String, width: Int, height: Int, note: String, vcodec: String, container: String, filesize: Long) =
+            Format(
+                format_id = id,
+                container = container,
+                vcodec = vcodec,
+                acodec = "none",
+                filesize = filesize,
+                format_note = note,
+                tbr = "1500k",
+                _width = width.toString(),
+                _height = height.toString()
+            )
+
+        val formats = listOf(
+            portraitVideo("137", 1080, 1920, "1080p", "avc1.640028", "mp4", 72_600_000L),
+            portraitVideo("248", 1080, 1920, "1080p", "vp9", "webm", 49_000_000L),
+            portraitVideo("136", 720, 1280, "720p", "avc1.4d401f", "mp4", 23_000_000L),
+            portraitVideo("135", 480, 854, "480p", "avc1.4d401f", "mp4", 16_400_000L),
+            portraitVideo("134", 360, 640, "360p", "avc1.4d401f", "mp4", 10_600_000L),
+            portraitVideo("133", 240, 426, "240p", "avc1.4d401f", "mp4", 4_300_000L),
+            portraitVideo("160", 144, 256, "144p", "avc1.4d401f", "mp4", 2_000_000L),
+            audioStream("140", "m4a", "mp4a.40.2", 2_600_000L, "128k")
+        )
+
+        val catalog = SimpleQualityMapper.map(formats, durationSeconds = 55L, sticky = null)
+        assertEquals(listOf(240, 360, 480, 720, 1080), catalog.videoOptions.map { it.height })
+        assertEquals("137", catalog.videoOptions.first { it.height == 1080 }.primaryFormat.format_id)
+        assertEquals("video_720p", catalog.recommendedOptionId)
+    }
+
+    @Test
     fun map_handlesEmptyFormatsGracefully() {
         val catalog = SimpleQualityMapper.map(emptyList(), durationSeconds = 60L, sticky = null)
         assertTrue(catalog.audioOptions.isEmpty())

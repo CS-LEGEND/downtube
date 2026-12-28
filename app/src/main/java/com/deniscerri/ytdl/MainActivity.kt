@@ -1,6 +1,8 @@
 package com.deniscerri.ytdl
 
 import android.app.ActionBar.LayoutParams
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
@@ -19,6 +21,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.os.bundleOf
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
@@ -58,6 +61,7 @@ import com.deniscerri.ytdl.util.CrashListener
 import com.deniscerri.ytdl.util.NavbarUtil
 import com.deniscerri.ytdl.util.NavbarUtil.applyNavBarStyle
 import com.deniscerri.ytdl.util.ThemeUtil
+import com.deniscerri.ytdl.util.simple.ClipboardLinkGuard
 import com.deniscerri.ytdl.util.UpdateUtil
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -424,6 +428,61 @@ class MainActivity : BaseActivity() {
         if (::preferences.isInitialized && DownloadSheetRouter.isSimpleModeEnabled(preferences) != isConsumerShellActive) {
             restartForShellSwitch()
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            maybeShowCopiedLinkDownloadSheet()
+        }
+    }
+
+    private fun maybeShowCopiedLinkDownloadSheet() {
+        if (isFinishing || isDestroyed) return
+        if (!::preferences.isInitialized || !::navController.isInitialized ||
+            !::downloadViewModel.isInitialized || !::downloadCardViewModel.isInitialized
+        ) return
+
+        val currentDestId = navController.currentDestination?.id
+        if (currentDestId == R.id.simpleDownloadBottomSheetDialog ||
+            currentDestId == R.id.downloadBottomSheetDialog
+        ) return
+
+        val clipText = readClipboardTextSafely() ?: return
+        val freshUrl = ClipboardLinkGuard.shared.evaluate(clipText) ?: return
+        ClipboardLinkGuard.shared.markHandled(freshUrl)
+
+        val item = downloadViewModel.createEmptyResultItem(freshUrl)
+        downloadCardViewModel.setResultItem(item)
+        downloadCardViewModel.setDownloadItem(null)
+
+        val destId = DownloadSheetRouter.destinationId(
+            prefs = preferences,
+            resultItem = item,
+            type = DownloadType.video,
+            isPlaylistOrBatch = false
+        )
+        runCatching {
+            navController.navigate(
+                destId,
+                bundleOf(
+                    "type" to DownloadType.video,
+                    "fromClipboard" to true
+                )
+            )
+        }
+    }
+
+    private fun readClipboardTextSafely(): String? {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
+        if (!cm.hasPrimaryClip()) return null
+        val desc = cm.primaryClipDescription ?: return null
+        val hasText = desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
+            desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
+        if (!hasText) return null
+        return runCatching {
+            cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()
+        }.getOrNull()
     }
 
     fun restartForShellSwitch() {

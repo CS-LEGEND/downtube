@@ -6,6 +6,10 @@ package com.deniscerri.ytdl.util.simple
  */
 class ClipboardLinkGuard {
 
+    companion object {
+        val shared = ClipboardLinkGuard()
+    }
+
     private var lastDismissedOrHandledUrl: String? = null
 
     /**

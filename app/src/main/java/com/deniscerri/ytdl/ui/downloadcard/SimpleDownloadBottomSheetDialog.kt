@@ -76,6 +76,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
     private var requestedType: DownloadType = DownloadType.video
     private var disableUpdateData: Boolean = false
     private var ignoreDuplicates: Boolean = false
+    private var fromClipboard: Boolean = false
     private var isHandingOffToAdvanced: Boolean = false
     private var isAwaitingMetadata: Boolean = false
     private var isAwaitingFormats: Boolean = false
@@ -94,6 +95,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
 
     // Views
     private lateinit var rootView: View
+    private lateinit var copiedLinkHeaderView: TextView
     private lateinit var thumbnailView: ImageView
     private lateinit var mediaTitleView: TextView
     private lateinit var mediaSubtitleView: TextView
@@ -139,6 +141,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
         requestedType = (arguments?.getSerializable("type") as? DownloadType) ?: DownloadType.video
         disableUpdateData = arguments?.getBoolean("disableUpdateData") == true
         ignoreDuplicates = arguments?.getBoolean("ignore_duplicates") == true
+        fromClipboard = arguments?.getBoolean("fromClipboard") == true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -174,6 +177,8 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
     }
 
     private fun bindViews(view: View) {
+        copiedLinkHeaderView = view.findViewById(R.id.simple_copied_link_header)
+        copiedLinkHeaderView.isVisible = fromClipboard
         thumbnailView = view.findViewById(R.id.simple_thumbnail)
         mediaTitleView = view.findViewById(R.id.simple_media_title)
         mediaSubtitleView = view.findViewById(R.id.simple_media_subtitle)
@@ -239,7 +244,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
             return
         }
         showLoadingState()
-        if (result.title.isBlank() && !disableUpdateData) {
+        if ((result.title.isBlank() || result.thumb.isBlank()) && !disableUpdateData) {
             fetchMetadataAndFormats()
         } else {
             fetchFormatsOnly()
@@ -248,7 +253,7 @@ class SimpleDownloadBottomSheetDialog : BottomSheetDialogFragment() {
 
     private fun retryFetch() {
         showLoadingState()
-        if (result.title.isBlank()) {
+        if (result.title.isBlank() || result.thumb.isBlank()) {
             fetchMetadataAndFormats()
         } else {
             fetchFormatsOnly()

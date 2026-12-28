@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
 object StickyFormatResolver {
 
     private val HEIGHT_P_REGEX = Regex("""(\d{3,4})\s*p""", RegexOption.IGNORE_CASE)
-    private val DIMENSION_REGEX = Regex("""\d{2,4}\s*[xX×]\s*(\d{2,4})""")
+    private val DIMENSION_REGEX = Regex("""(\d{2,4})\s*[xX×]\s*(\d{2,4})""")
     private val BITRATE_REGEX = Regex("""(\d+(?:\.\d+)?)\s*k(?:bps)?""", RegexOption.IGNORE_CASE)
     private val PURE_NUMBER_REGEX = Regex("""^(\d+(?:\.\d+)?)$""")
 
@@ -154,17 +154,22 @@ object StickyFormatResolver {
     }
 
     fun extractVideoHeight(format: Format): Int? {
-        val directHeight = format.height
-        if (directHeight != null && directHeight > 0) return directHeight
+        val directWidth = format.width?.takeIf { it > 0 }
+        val directHeight = format.height?.takeIf { it > 0 }
+        if (directWidth != null && directHeight != null) {
+            return minOf(directWidth, directHeight)
+        }
 
         val note = format.format_note
         HEIGHT_P_REGEX.find(note)?.groupValues?.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 }?.let {
             return it
         }
-        DIMENSION_REGEX.find(note)?.groupValues?.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 }?.let {
-            return it
+        DIMENSION_REGEX.find(note)?.let { match ->
+            val w = match.groupValues.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 }
+            val h = match.groupValues.getOrNull(2)?.toIntOrNull()?.takeIf { it > 0 }
+            if (w != null && h != null) return minOf(w, h)
         }
-        return null
+        return directHeight
     }
 
     fun extractAudioBitrateKbps(format: Format, fallbackBitratePref: String = ""): Int? {

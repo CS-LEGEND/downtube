@@ -156,6 +156,28 @@ class StickyFormatResolverTest {
     }
 
     @Test
+    fun extractVideoHeight_usesShortEdgeForVerticalPortraitVideos() {
+        val portrait1080 = Format(
+            format_id = "137",
+            container = "mp4",
+            vcodec = "avc1.640028",
+            acodec = "none",
+            format_note = "1080p",
+            _width = "1080",
+            _height = "1920"
+        )
+        val portrait720DimensionNote = Format(
+            format_id = "136",
+            container = "mp4",
+            vcodec = "avc1.4d401f",
+            acodec = "none",
+            format_note = "720x1280"
+        )
+        assertEquals(1080, StickyFormatResolver.extractVideoHeight(portrait1080))
+        assertEquals(720, StickyFormatResolver.extractVideoHeight(portrait720DimensionNote))
+    }
+
+    @Test
     fun resolveFormats_returnsNullOnEmptyListOrNullSticky() {
         val sample = listOf(videoFormat(id = "136", height = 720, vcodec = "avc1.4d401f"))
         assertNull(StickyFormatResolver.resolveVideoFormat(emptyList(), StickyQualityPreference(DownloadType.video, videoHeight = 720)))
