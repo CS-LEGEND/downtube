@@ -30,6 +30,9 @@ jobs:
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
+      - name: Ensure local.properties exists
+        run: touch local.properties
+
       - name: Run full unit test suite (Release Gate)
         run: ./gradlew testGithubDebugUnitTest
 
