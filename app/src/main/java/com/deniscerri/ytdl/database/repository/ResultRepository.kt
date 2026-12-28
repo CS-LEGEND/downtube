@@ -115,7 +115,10 @@ print(json.dumps(out))
         )
     }
 
-    private fun isUsingNewPipeExtractorDataFetching() = sharedPreferences.getString("youtube_data_fetching_extractor", "YT_DLP") == "NEWPIPE"
+    private fun isUsingNewPipeExtractorDataFetching(): Boolean {
+        if (sharedPreferences.getBoolean("use_cookies", false)) return false
+        return sharedPreferences.getString("youtube_data_fetching_extractor", "NEWPIPE") == "NEWPIPE"
+    }
 
     suspend fun insert(it: ResultItem){
         resultDao.insert(it)
@@ -449,7 +452,8 @@ print(json.dumps(out))
     }
 
     suspend fun getFormats(url: String, source : String? = null, ignoreInfoJson: Boolean = false) : List<Format> {
-        val formatSource = source ?: sharedPreferences.getString("formats_source", "yt-dlp")
+        val useCookies = sharedPreferences.getBoolean("use_cookies", false)
+        val formatSource = source ?: if (useCookies) "yt-dlp" else sharedPreferences.getString("formats_source", "newpipe")
         val res = if (url.isYoutubeURL()) {
             when(formatSource) {
                 "newpipe" -> {
@@ -466,8 +470,9 @@ print(json.dumps(out))
             Result.failure(Throwable())
         }
 
-        return if (res.isSuccess){
-            res.getOrNull()!!
+        val resolvedFormats = res.getOrNull()
+        return if (res.isSuccess && (source != null || !resolvedFormats.isNullOrEmpty())){
+            resolvedFormats ?: listOf()
         }else{
             searchStatus.value = context.getString(R.string.status_fetching_with, context.getString(Engine.ytdlp.label))
             ytdlpUtil.getFormats(url, ignoreInfoJson, ::logSearchStatus)
@@ -475,7 +480,8 @@ print(json.dumps(out))
     }
 
     suspend fun getFormatsMultiple(urls: List<String>, source: String? = null, progress: (progress: ResultViewModel.MultipleFormatProgress) -> Unit) : MutableList<MutableList<Format>> {
-        val formatSource = source ?: sharedPreferences.getString("formats_source", "yt-dlp")
+        val useCookies = sharedPreferences.getBoolean("use_cookies", false)
+        val formatSource = source ?: if (useCookies) "yt-dlp" else sharedPreferences.getString("formats_source", "newpipe")
         val allYoutubeLinks = urls.all { it.isYoutubeURL() }
 
         val res = when(formatSource) {
@@ -495,8 +501,9 @@ print(json.dumps(out))
             }
         }
 
-        if (res.isSuccess) {
-            return res.getOrElse { mutableListOf() }
+        val resolvedMultiple = res.getOrNull()
+        if (res.isSuccess && !resolvedMultiple.isNullOrEmpty() && resolvedMultiple.none { it.isEmpty() }) {
+            return resolvedMultiple
         }
 
         //last fallback

@@ -246,7 +246,7 @@ class DownloadVideoFragment(private var resultItem: ResultItem? = null, private 
                 }
                 val containerAutoCompleteTextView =
                     view.findViewById<AutoCompleteTextView>(R.id.container_textview)
-                var containerPreference = sharedPreferences.getString("video_format", "Default")
+                var containerPreference = sharedPreferences.getString("video_format", "mp4")
                 if (containerPreference == "Default") containerPreference = getString(R.string.defaultValue)
 
                 if (formats.isEmpty()) formats = genericVideoFormats

@@ -13,6 +13,7 @@ import com.afollestad.materialdialogs.utils.MDUtil.getStringArray
 import com.anggrayudi.storage.extension.count
 import com.deniscerri.ytdl.R
 import com.deniscerri.ytdl.core.RuntimeManager
+import com.deniscerri.ytdl.core.packages.Aria2c
 import com.deniscerri.ytdl.core.models.ExecuteException
 import com.deniscerri.ytdl.core.models.YTDLRequest
 import com.deniscerri.ytdl.database.dao.CommandTemplateDao
@@ -1166,14 +1167,14 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         }
 
         val aria2 = sharedPreferences.getBoolean("aria2", false)
-        if (aria2) {
+        if (aria2 && runCatching { Aria2c.getOrResolveLocation(context).isAvailable }.getOrDefault(false)) {
             ytDlRequest.addOption("--downloader", "libaria2c.so")
             //request.addOption("--external-downloader-args", "aria2c:\"--summary-interval=1\"")
             //ytDlRequest.addOption("--no-check-certificates")
             //request.addOption("--external-downloader-args", "aria2c:\"--check-certificate=false\"")
         }
 
-        val concurrentFragments = sharedPreferences.getInt("concurrent_fragments", 1)
+        val concurrentFragments = sharedPreferences.getInt("concurrent_fragments", 4)
         if (concurrentFragments > 1) request.addOption("-N", concurrentFragments)
 
         val retries = sharedPreferences.getString("retries", "")!!
@@ -1604,7 +1605,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                         }
                     }
                 }
-                var acont = sharedPreferences.getString("audio_format", "")!!
+                var acont = sharedPreferences.getString("audio_format", "m4a")!!
                 if (acont == "Default") acont = ""
 
                 //format logic
@@ -1639,8 +1640,8 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
 
                 val f = StringBuilder()
 
-                val preferredCodec = sharedPreferences.getString("video_codec", "")
-                val vCodecPrefIndex = context.getStringArray(R.array.video_codec_values).indexOf(preferredCodec)
+                val preferredCodec = sharedPreferences.getString("video_codec", "avc|h264")
+                val vCodecPrefIndex = context.getStringArray(R.array.video_codec_values).indexOf(preferredCodec).coerceAtLeast(0)
                 var vCodecPref = context.getStringArray(R.array.video_codec_values_ytdlp)[vCodecPrefIndex]
 
                 if (downloadItem.videoPreferences.compatibilityMode) {

@@ -45,6 +45,7 @@ import com.deniscerri.ytdl.util.Extensions.toListString
 import com.deniscerri.ytdl.util.FileUtil
 import com.deniscerri.ytdl.util.DownloadItemUtil
 import com.deniscerri.ytdl.util.FormatUtil
+import com.deniscerri.ytdl.util.simple.StickyQualityStore
 import com.deniscerri.ytdl.util.NotificationUtil
 import com.deniscerri.ytdl.util.extractors.gallerydl.GalleryDlUtil
 import com.deniscerri.ytdl.util.extractors.ytdlp.YTDLPUtil
@@ -264,11 +265,11 @@ class DownloadViewModel(private val application: Application) : AndroidViewModel
             when(type){
                 DownloadType.audio -> {
                     updatedDownloadPath = sharedPreferences.getString("music_path", FileUtil.getDefaultAudioPath())!!
-                    container = sharedPreferences.getString("audio_format", "")!!
+                    container = sharedPreferences.getString("audio_format", "m4a")!!
                 }
                 DownloadType.video -> {
                     updatedDownloadPath = sharedPreferences.getString("video_path", FileUtil.getDefaultVideoPath())!!
-                    container = sharedPreferences.getString("video_format", "")!!
+                    container = sharedPreferences.getString("video_format", "mp4")!!
                 }
                 DownloadType.command -> {
                     updatedDownloadPath = sharedPreferences.getString("command_path", FileUtil.getDefaultCommandPath())!!
@@ -312,8 +313,8 @@ class DownloadViewModel(private val application: Application) : AndroidViewModel
         customFileNameTemplate = applySubdirectoryPreferences(customFileNameTemplate)
 
         val container = when(historyItem.type){
-            DownloadType.audio -> sharedPreferences.getString("audio_format", "Default")!!
-            DownloadType.video -> sharedPreferences.getString("video_format", "Default")!!
+            DownloadType.audio -> sharedPreferences.getString("audio_format", "m4a")!!
+            DownloadType.video -> sharedPreferences.getString("video_format", "mp4")!!
             else -> ""
         }
 
@@ -627,6 +628,9 @@ class DownloadViewModel(private val application: Application) : AndroidViewModel
 
     suspend fun queueDownloads(items: List<DownloadItem>, ignoreDuplicates : Boolean = false) : QueueDownloadsResult {
         val res = DownloadQueueUtil(application).enqueue(items, ignoreDuplicates)
+        res.queued
+            .lastOrNull { it.type == DownloadType.video || it.type == DownloadType.audio }
+            ?.let { StickyQualityStore(application).saveFromDownloadItem(it) }
 
         val idsToUpdateDataInBackground = res.queued
             .filter { it.needsDataUpdating() && it.downloadStartTime > 0 }.map { it.id }

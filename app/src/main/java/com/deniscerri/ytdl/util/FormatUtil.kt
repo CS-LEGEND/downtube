@@ -18,9 +18,9 @@ class FormatUtil(private var context: Context) {
     private val videoQualityPreference : String = sharedPreferences.getString("video_quality", "best").toString()
     private val audioLanguagePreference : String = sharedPreferences.getString("audio_language", "").toString()
     private val audioCodecPreference : String =  sharedPreferences.getString("audio_codec", "").toString()
-    private var videoCodecPreference : String =  sharedPreferences.getString("video_codec", "").toString()
-    private val audioContainerPreference : String = sharedPreferences.getString("audio_format", "").toString()
-    private val videoContainerPreference : String = sharedPreferences.getString("video_format", "").toString()
+    private var videoCodecPreference : String =  sharedPreferences.getString("video_codec", "avc|h264").toString()
+    private val audioContainerPreference : String = sharedPreferences.getString("audio_format", "m4a").toString()
+    private val videoContainerPreference : String = sharedPreferences.getString("video_format", "mp4").toString()
     private val videoResolutionOrder = context.getStringArray(R.array.video_formats_values)
                                             .filter { it.contains("_") }
                                             .map{ it.split("_")[0].dropLast(1) }.toMutableList().apply {
@@ -270,7 +270,7 @@ class FormatUtil(private var context: Context) {
         val audioFormats = resources.getStringArray(R.array.audio_formats)
         val audioFormatsValues = resources.getStringArray(R.array.audio_formats_values)
         val formats = mutableListOf<Format>()
-        val containerPreference = sharedPreferences.getString("audio_format", "")
+        val containerPreference = sharedPreferences.getString("audio_format", "m4a")
         val acodecPreference = sharedPreferences.getString("audio_codec", "")!!.run {
             if (this.isEmpty()){
                 resources.getString(R.string.defaultValue)
@@ -290,7 +290,7 @@ class FormatUtil(private var context: Context) {
         val videoFormatsValues = resources.getStringArray(R.array.video_formats_values)
         val videoFormats = resources.getStringArray(R.array.video_formats)
         val formats = mutableListOf<Format>()
-        val containerPreference = sharedPreferences.getString("video_format", "")
+        val containerPreference = sharedPreferences.getString("video_format", "mp4")
         val audioCodecPreference = sharedPreferences.getString("audio_codec", "")!!.run {
             if (this.isNotEmpty()){
                 val audioCodecs = resources.getStringArray(R.array.audio_codec)
@@ -298,7 +298,7 @@ class FormatUtil(private var context: Context) {
                 audioCodecs[audioCodecsValues.indexOf(this)]
             }else this
         }
-        val videoCodecPreference = sharedPreferences.getString("video_codec", "")!!.run {
+        val videoCodecPreference = sharedPreferences.getString("video_codec", "avc|h264")!!.run {
             if (this.isEmpty()){
                 resources.getString(R.string.defaultValue)
             }else{

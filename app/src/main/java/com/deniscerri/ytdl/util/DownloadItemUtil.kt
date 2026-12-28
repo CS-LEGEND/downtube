@@ -21,6 +21,8 @@ import com.deniscerri.ytdl.database.models.parseData
 import com.deniscerri.ytdl.database.repository.DownloadRepository
 import com.deniscerri.ytdl.database.repository.ResultRepository
 import com.deniscerri.ytdl.util.extractors.gallerydl.GalleryDlUtil
+import com.deniscerri.ytdl.util.simple.StickyFormatResolver
+import com.deniscerri.ytdl.util.simple.StickyQualityStore
 import com.google.gson.Gson
 
 /**
@@ -29,6 +31,7 @@ import com.google.gson.Gson
  */
 class DownloadItemUtil(private val context: Context) {
     private val sharedPreferences: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+    private val stickyQualityStore = StickyQualityStore(sharedPreferences)
     private val commandTemplateDao = DBManager.getInstance(context).commandTemplateDao
     private val formatUtil = FormatUtil(context)
     private val galleryDlUtil by lazy { GalleryDlUtil(context) }
@@ -64,7 +67,12 @@ class DownloadItemUtil(private val context: Context) {
                 DownloadType.valueOf(sharedPreferences.getString("last_used_download_type",
                     preferredDownloadType)!!)
             }else{
-                DownloadType.valueOf(preferredDownloadType!!)
+                val configuredType = DownloadType.valueOf(preferredDownloadType!!)
+                if (configuredType == DownloadType.auto) {
+                    stickyQualityStore.load()?.downloadType ?: configuredType
+                } else {
+                    configuredType
+                }
             }
         }
 
@@ -117,9 +125,10 @@ class DownloadItemUtil(private val context: Context) {
             else -> sharedPreferences.getString("command_path", FileUtil.getDefaultCommandPath())
         }
 
-        val container = when(type){
-            DownloadType.audio -> sharedPreferences.getString("audio_format", "")
-            else -> sharedPreferences.getString("video_format", "")
+        val stickyPref = stickyQualityStore.load()?.takeIf { it.downloadType == type }
+        val container = stickyPref?.container?.takeIf { it.isNotBlank() } ?: when(type){
+            DownloadType.audio -> sharedPreferences.getString("audio_format", "m4a")
+            else -> sharedPreferences.getString("video_format", "mp4")
         }
 
 
@@ -248,10 +257,19 @@ class DownloadItemUtil(private val context: Context) {
             DownloadType.audio -> {
                 return cloneFormat (
                     try {
-                        val theFormats = formats.filter { it.vcodec.isBlank() || it.vcodec == "none" }.ifEmpty {
-                            formatUtil.getGenericAudioFormats(resources).sortedByDescending { it.filesize }
+                        val realAudioFormats = formats.filter { it.vcodec.isBlank() || it.vcodec == "none" }
+                        val stickyMatch = if (!forVideoDownload && realAudioFormats.isNotEmpty()) {
+                            val sticky = stickyQualityStore.load()?.takeIf { it.downloadType == DownloadType.audio }
+                            StickyFormatResolver.resolveAudioFormat(realAudioFormats, sticky)
+                        } else {
+                            null
                         }
-                        FormatUtil(context).sortAudioFormats(theFormats, forVideoDownload).first()
+                        stickyMatch ?: run {
+                            val theFormats = realAudioFormats.ifEmpty {
+                                formatUtil.getGenericAudioFormats(resources).sortedByDescending { it.filesize }
+                            }
+                            FormatUtil(context).sortAudioFormats(theFormats, forVideoDownload).first()
+                        }
                     }catch (e: Exception){
                         formatUtil.getGenericAudioFormats(resources).first()
                     }
@@ -261,11 +279,19 @@ class DownloadItemUtil(private val context: Context) {
             DownloadType.video -> {
                 return cloneFormat(
                     try {
-                        val theFormats = formats.filter { it.vcodec.isNotBlank() && it.vcodec != "none" }.ifEmpty {
-                            formatUtil.getGenericVideoFormats(resources).sortedByDescending { it.filesize }
+                        val realVideoFormats = formats.filter { it.vcodec.isNotBlank() && it.vcodec != "none" }
+                        val stickyMatch = if (realVideoFormats.isNotEmpty()) {
+                            val sticky = stickyQualityStore.load()?.takeIf { it.downloadType == DownloadType.video }
+                            StickyFormatResolver.resolveVideoFormat(realVideoFormats, sticky)
+                        } else {
+                            null
                         }
-
-                        FormatUtil(context).sortVideoFormats(theFormats, downloadItemContext).first()
+                        stickyMatch ?: run {
+                            val theFormats = realVideoFormats.ifEmpty {
+                                formatUtil.getGenericVideoFormats(resources).sortedByDescending { it.filesize }
+                            }
+                            FormatUtil(context).sortVideoFormats(theFormats, downloadItemContext).first()
+                        }
                     }catch (e: Exception){
                         formatUtil.getGenericVideoFormats(resources).first()
                     }

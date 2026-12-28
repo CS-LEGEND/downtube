@@ -215,7 +215,7 @@ class DownloadAudioFragment(private var resultItem: ResultItem? = null, private 
                 if (formats.isEmpty()) formats.addAll(downloadItem.allFormats.filter { it.vcodec.isBlank() || it.vcodec == "none"})
 
                 val containers = requireContext().resources.getStringArray(R.array.audio_containers)
-                var containerPreference = sharedPreferences.getString("audio_format", "Default")
+                var containerPreference = sharedPreferences.getString("audio_format", "m4a")
                 if (containerPreference == "Default") containerPreference = getString(R.string.defaultValue)
                 val container = view.findViewById<TextInputLayout>(R.id.downloadContainer)
                 container.visibility = if (shownFields.contains("container")) View.VISIBLE else View.GONE
